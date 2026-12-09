@@ -147,8 +147,13 @@
 /*
  * Animasi masuk/keluar saat di-scroll memakai CSS scroll-driven animation:
  * progres animasi dikaitkan ke posisi elemen di layar (`view()`), bukan ke
- * waktu. Tanpa JavaScript dan tanpa library. Panel muncul dari bawah saat
- * masuk layar, lalu memudar saat keluar di atas.
+ * waktu. Tanpa JavaScript dan tanpa library. Isi bagian muncul dari bawah
+ * saat masuk layar, lalu memudar saat keluar di atas.
+ *
+ * Yang dianimasikan adalah ANAK LANGSUNG dari `.reveal-children`, bukan
+ * bagiannya: latar bagian selebar layar tetap diam, sehingga batas antarbagian
+ * selalu lurus dan rata. Latar dekoratif yang memenuhi bagian diberi
+ * `data-reveal-skip` agar tidak ikut bergeser (tepinya akan terlihat).
  * Dibungkus @supports: browser yang belum mendukung menampilkan konten
  * biasa tanpa animasi, jadi tidak ada konten yang tersembunyi.
  */
@@ -168,7 +173,7 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal {
+    .reveal-children > :not([data-reveal-skip]) {
       /* reveal-out hanya `forwards`: sebelum fase keluar dimulai ia tidak
          aktif, sehingga tidak menimpa hasil reveal-in. */
       animation:

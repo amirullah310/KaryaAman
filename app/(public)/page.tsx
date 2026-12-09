@@ -49,17 +49,17 @@ export default function HomePage() {
   );
 }
 
-// Panel dasar: satu bagian selebar layar. Kelas `reveal` = animasi masuk/keluar saat
-// di-scroll (didefinisikan di app/globals.css, murni CSS).
-// `id` (tujuan tautan navbar) sengaja dipasang di pembungkus yang TIDAK
-// dianimasikan: browser menghitung posisi tujuan scroll dari kotak yang
-// sedang tergeser animasi, sehingga panel bisa berhenti di bawah navbar.
+// Panel dasar: satu bagian selebar layar. Kelas `reveal-children` =
+// animasi masuk/keluar saat di-scroll untuk ISI bagian (lihat globals.css);
+// bagiannya sendiri tidak bergerak, jadi `id` tujuan tautan navbar aman
+// dipasang langsung di sini.
 // `bare`: tanpa padding bawaan, untuk panel yang mengatur padding sendiri.
-function Panel({ id, className, bare = false, ...props }: React.ComponentProps<"section"> & { bare?: boolean }) {
+function Panel({ className, bare = false, ...props }: React.ComponentProps<"section"> & { bare?: boolean }) {
   return (
-    <div id={id} className="w-full">
-      <section className={cn("reveal", !bare && "page-gutter py-12 sm:py-16 lg:py-20", className)} {...props} />
-    </div>
+    <section
+      className={cn("reveal-children", !bare && "page-gutter py-12 sm:py-16 lg:py-20", className)}
+      {...props}
+    />
   );
 }
 
@@ -82,7 +82,7 @@ function Hero() {
       aria-labelledby="hero-judul"
       className="relative flex min-h-svh flex-col overflow-hidden bg-hero pt-16"
     >
-      <div className="page-gutter relative z-10 flex flex-col items-start gap-5 pt-8 sm:pt-[7svh]">
+      <div className="page-gutter relative z-10 flex flex-col items-start gap-5 pt-[9svh] sm:pt-[7svh]">
         {/* Mulai lg judul dibuat satu baris (ukuran ikut lebar layar lewat
             clamp) agar blok teks pendek dan ada jarak lega dari foto. */}
         <h1
@@ -385,7 +385,7 @@ function Verify() {
     >
       {/* Latar garis ombak: dekoratif, hanya di layar lebar. Di ponsel teks
           menutupi seluruh lebar panel sehingga garisnya mengganggu keterbacaan. */}
-      <Image src={inkWaves} alt="" fill sizes="1280px" className="pointer-events-none hidden object-cover object-right opacity-60 lg:block" />
+      <Image data-reveal-skip src={inkWaves} alt="" fill sizes="1280px" className="pointer-events-none hidden object-cover object-right opacity-60 lg:block" />
 
       <div className="relative flex flex-col gap-8">
         <h2 id="keamanan-judul" className="text-4xl leading-[1.02] font-semibold tracking-[-0.045em] sm:text-5xl">
@@ -440,6 +440,7 @@ function FinalCta() {
     <Panel bare aria-labelledby="ajakan-judul" className="relative overflow-hidden bg-surface">
       {/* Gambar mesin cetak sengaja kosong di kiri, tempat teks diletakkan. */}
       <Image
+        data-reveal-skip
         src={printingDesk}
         alt=""
         placeholder="blur"
