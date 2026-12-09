@@ -22,7 +22,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" data-scroll-behavior="smooth" className={`${jakarta.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+      {/* suppressHydrationWarning: ekstensi browser (mis. penerjemah/konverter)
+          sering menyisipkan atribut ke <body> sebelum React berjalan, sehingga
+          muncul peringatan hydration palsu. Ini hanya mengabaikan beda ATRIBUT
+          di <body> itu sendiri; kesalahan di dalam halaman tetap dilaporkan. */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         {/* Skip link (WCAG 2.4.1): pengguna keyboard bisa melompati navigasi.
             Tersembunyi sampai difokus dengan Tab. */}
         <a
