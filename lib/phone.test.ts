@@ -17,3 +17,13 @@ describe("normalizeWhatsapp", () => {
     expect(normalizeWhatsapp("")).toBeNull();
   });
 });
+
+describe("formatWhatsappLocal & freelancerContactText", () => {
+  it("memformat nomor untuk dicetak", async () => {
+    const { formatWhatsappLocal, freelancerContactText } = await import("./phone");
+    expect(formatWhatsappLocal("6281234567890")).toBe("0812 3456 7890");
+    expect(freelancerContactText("6281234567890")).toBe("WhatsApp 0812 3456 7890");
+    expect(freelancerContactText(null, "a@b.id")).toBe("Email a@b.id");
+    expect(freelancerContactText(null, null)).toBeNull();
+  });
+});

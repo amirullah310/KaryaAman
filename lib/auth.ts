@@ -65,3 +65,26 @@ export async function requireProjectOwner(
   if (!project) notFound();
   return { user, project };
 }
+
+/**
+ * Versi untuk server action / route handler: tidak redirect atau 404, tapi
+ * mengembalikan null agar pemanggil bisa membalas pesan error yang ramah.
+ */
+export async function getOwnedProject(
+  projectId: string,
+): Promise<{ user: User; project: Tables<"projects"> } | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  // Tolak ID yang bukan UUID sebelum menyentuh database.
+  if (!/^[0-9a-f-]{36}$/i.test(projectId)) return null;
+
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("id", projectId)
+    .eq("freelancer_id", user.id)
+    .maybeSingle();
+
+  return project ? { user, project } : null;
+}

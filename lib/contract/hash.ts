@@ -29,7 +29,4 @@ export function hashContractTerms(terms: unknown): string {
   return createHash("sha256").update(canonicalJson(terms)).digest("hex");
 }
 
-/** Kode verifikasi yang tercetak di PDF = 8 karakter pertama hash (huruf besar). */
-export function verificationCode(termsHash: string): string {
-  return termsHash.slice(0, 8).toUpperCase();
-}
+export { verificationCode } from "./verification";

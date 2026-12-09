@@ -5,6 +5,9 @@
 export const EVENT_TYPES = [
   "project_created",
   "contract_sent",
+  "contract_revised",
+  "contract_viewed",
+  "client_link_rotated",
   "contract_accepted",
   "deliverable_uploaded",
   "revision_requested",
@@ -23,6 +26,9 @@ export type EventActor = "freelancer" | "client" | "system";
 export const EVENT_LABEL: Record<EventType, string> = {
   project_created: "Proyek dibuat",
   contract_sent: "Kontrak dikirim ke klien",
+  contract_revised: "Kontrak diperbarui",
+  contract_viewed: "Klien membuka kontrak",
+  client_link_rotated: "Link klien diganti",
   contract_accepted: "Klien menyetujui kontrak",
   deliverable_uploaded: "Karya diunggah",
   revision_requested: "Klien meminta revisi",

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CreditCard, FileSignature, Images, Pencil } from "lucide-react";
+import { CreditCard, Images, Pencil } from "lucide-react";
 import { requireProjectOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
+import { formatDate, formatDateTime, formatRupiah, todayWib } from "@/lib/format";
+import { ContractTermsSchema, termsToFormInput, type ContractFormInput } from "@/lib/contract/schema";
+import { ContractTab, type CurrentContract } from "@/components/dashboard/contract/contract-tab";
+import { NextStepCard } from "@/components/dashboard/next-step-card";
+import { freelancerContactText } from "@/lib/phone";
 import { isProjectEditable } from "@/lib/project-status";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -31,14 +35,78 @@ export default async function ProjectDetailPage({
   const { tab } = await searchParams;
 
   // 404 jika proyek tidak ada ATAU milik freelancer lain.
-  const { project } = await requireProjectOwner(id);
+  const { user, project } = await requireProjectOwner(id);
 
+  // Semua query lewat client sesi (RLS: hanya baris milik freelancer ini).
   const supabase = await createClient();
-  const { data: events } = await supabase
-    .from("project_events")
-    .select("id, actor, type, created_at")
-    .eq("project_id", project.id)
-    .order("created_at", { ascending: false });
+  const [{ data: events }, { data: contractRow }, { data: profile }] = await Promise.all([
+    supabase
+      .from("project_events")
+      .select("id, actor, type, created_at")
+      .eq("project_id", project.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("contracts")
+      .select("*")
+      .eq("project_id", project.id)
+      .in("status", ["sent", "accepted"])
+      .maybeSingle(),
+    supabase.from("profiles").select("full_name, profession, whatsapp").eq("id", user.id).maybeSingle(),
+  ]);
+
+  // Snapshot dari database divalidasi lagi sebelum ditampilkan; data rusak
+  // tidak boleh membuat halaman error.
+  const parsedTerms = contractRow ? ContractTermsSchema.safeParse(contractRow.terms) : null;
+  const contract: CurrentContract | null =
+    contractRow && parsedTerms?.success
+      ? {
+          id: contractRow.id,
+          version: contractRow.version,
+          status: contractRow.status as "sent" | "accepted",
+          terms: parsedTerms.data,
+          termsHash: contractRow.terms_hash,
+          createdAt: contractRow.created_at,
+          acceptance:
+            contractRow.status === "accepted" && contractRow.accepted_at && contractRow.accepted_name
+              ? { name: contractRow.accepted_name, acceptedAt: contractRow.accepted_at, ip: contractRow.accepted_ip }
+              : null,
+        }
+      : null;
+
+  // Kapan klien terakhir membuka link setelah versi kontrak ini dikirim.
+  const viewedAt =
+    contract && events
+      ? (events.find((e) => e.type === "contract_viewed" && e.created_at >= contract.createdAt)?.created_at ?? null)
+      : null;
+
+  // Nilai awal form kontrak: dari kontrak yang ada (revisi) atau dari data proyek (kirim pertama).
+  const defaultFormValues: ContractFormInput = contract
+    ? termsToFormInput(contract.terms)
+    : {
+        serviceType: "lainnya",
+        title: project.title,
+        clientName: project.client_name,
+        clientContact: project.client_contact ?? "",
+        scope: "",
+        deliverables: [{ value: "" }],
+        fileFormats: "",
+        startDate: todayWib(),
+        deadline: project.deadline ?? "",
+        price: String(project.price),
+        maxRevisions: String(project.max_revisions),
+        extraRevisionFee: String(project.extra_revision_fee),
+        paymentDueDays: "3",
+        cancellationFeePercent: "30",
+        portfolioAllowed: true,
+        notes: "",
+      };
+
+  const freelancer = {
+    name: profile?.full_name ?? "",
+    profession: profile?.profession ?? null,
+    // Sama persis dengan yang dicetak server saat kontrak dikirim.
+    contact: freelancerContactText(profile?.whatsapp ?? null, user.email),
+  };
 
   const editable = isProjectEditable(project.status);
   const activeTab = TABS.some((t) => t.value === tab) ? (tab as string) : "ringkasan";
@@ -71,7 +139,8 @@ export default async function ProjectDetailPage({
         </div>
       </div>
 
-      <Tabs defaultValue={activeTab}>
+      {/* key: saat ?tab= berubah lewat link, Tabs di-mount ulang dengan tab yang benar */}
+      <Tabs key={activeTab} defaultValue={activeTab}>
         {/* Di ponsel daftar tab bisa digeser horizontal */}
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <TabsList className="h-10 w-max">
@@ -83,7 +152,8 @@ export default async function ProjectDetailPage({
           </TabsList>
         </div>
 
-        <TabsContent value="ringkasan" className="mt-4">
+        <TabsContent value="ringkasan" className="mt-4 flex flex-col gap-4">
+          <NextStepCard projectId={project.id} status={project.status} />
           <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-6">
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {details.map((d) => (
@@ -108,10 +178,14 @@ export default async function ProjectDetailPage({
         </TabsContent>
 
         <TabsContent value="kontrak" className="mt-4">
-          <TabPlaceholder
-            icon={FileSignature}
-            title="Kontrak belum dikirim"
-            description="Lengkapi detail kontrak lalu kirim link rahasia ke klien untuk disetujui."
+          <ContractTab
+            projectId={project.id}
+            projectCode={project.code}
+            projectStatus={project.status}
+            freelancer={freelancer}
+            defaultFormValues={defaultFormValues}
+            contract={contract}
+            viewedAt={viewedAt}
           />
         </TabsContent>
 

@@ -15,3 +15,15 @@ export function normalizeWhatsapp(input: string): string | null {
   // Nomor seluler Indonesia: 62 + 8xx + 7–11 digit lagi (total 10–13 digit setelah 62).
   return /^628\d{7,11}$/.test(normalized) ? normalized : null;
 }
+
+/** "6281234567890" → "0812 3456 7890" (untuk ditampilkan/dicetak di kontrak). */
+export function formatWhatsappLocal(normalized: string): string {
+  const local = "0" + normalized.replace(/^62/, "");
+  return local.replace(/^(\d{4})(\d{4})(\d+)$/, "$1 $2 $3");
+}
+
+/** Teks kontak freelancer di kontrak: WhatsApp jika ada, jika tidak email akun. */
+export function freelancerContactText(whatsapp: string | null, email?: string | null): string | null {
+  if (whatsapp) return `WhatsApp ${formatWhatsappLocal(whatsapp)}`;
+  return email ? `Email ${email}` : null;
+}

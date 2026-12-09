@@ -1,5 +1,5 @@
 import type { ContractTerms } from "./schema";
-import { verificationCode } from "./hash";
+import { verificationCode } from "./verification";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 
 /**
