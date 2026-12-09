@@ -161,7 +161,7 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
         {project.status === "awaiting_agreement" && contract && terms && (
           <>
             <section className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-6">
-              <p className="text-xs font-semibold tracking-wide text-primary uppercase">Langkah 1 · Kontrak</p>
+              <p className="text-sm font-medium text-primary">Langkah 1 dari 4</p>
               <h2 className="mt-1 text-lg font-bold text-ink">Baca dan setujui kontrak kerja</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Kontrak ini mengatur harga, jumlah revisi, dan kapan file asli diserahkan. Setelah kamu setuju,{" "}
@@ -213,7 +213,7 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink">Kontrak disetujui oleh {contract.accepted_name}</p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {formatDateTime(contract.accepted_at!)} WIB · kode verifikasi {verificationCode(contract.terms_hash)}
+                  {formatDateTime(contract.accepted_at!)} WIB, kode verifikasi {verificationCode(contract.terms_hash)}
                 </p>
                 <Button asChild variant="outline" size="sm" className="mt-3">
                   <a href={pdfHref} target="_blank" rel="noopener noreferrer">
@@ -250,7 +250,7 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
       </main>
 
       <footer className="py-6 text-center text-xs text-muted-foreground">
-        Dilindungi KaryaAman · File asli hanya terbuka setelah pembayaran lunas
+        Dilindungi KaryaAman. File asli hanya terbuka setelah pembayaran lunas.
       </footer>
     </div>
   );

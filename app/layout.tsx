@@ -13,7 +13,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: {
     default: "KaryaAman — Lindungi karya, pastikan dibayar",
-    template: "%s · KaryaAman",
+    template: "%s | KaryaAman",
   },
   description:
     "Workspace freelancer kreatif: kontrak sederhana, preview ber-watermark, revisi terhitung, dan file asli terbuka setelah lunas.",

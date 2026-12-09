@@ -145,16 +145,17 @@ Format tiap bagian:
 3. *"Kenapa memakai fungsi database, bukan dua query dari Next.js?"* — Agar atomik: kontrak dan status proyek berubah bersamaan atau tidak sama sekali, dan `for update` mencegah balapan (klik ganda/dua tab).
 4. *"Apakah kontrak ini sah secara hukum?"* — Ini draf perjanjian sederhana dengan jejak persetujuan elektronik, bukan tanda tangan elektronik tersertifikasi; disclaimer tercetak di setiap halaman PDF.
 
-## Landing page (`/`) — dikerjakan lebih awal dari Fase 7
+## Landing page (`/`) dan arah visual — dikerjakan lebih awal dari Fase 7
 
-- `app/(public)/page.tsx`: Server Component statis (○ di output build), tanpa JavaScript klien. Section: hero → untuk siapa → masalah → cara kerja (4 langkah = alur status proyek) → fitur (bento grid) → keamanan + form cek kontrak → ajakan akhir.
-- `components/landing/hero-visual.tsx`: ilustrasi tim + kartu status melayang (kontrak, revisi, tagihan, file terkunci) yang disembunyikan dari pembaca layar karena dekoratif.
-- `components/landing/watermark-artwork.tsx`: contoh karya ber-watermark yang digambar dengan SVG + CSS (logo "Kedai Kopi Senja" + teks diagonal), dipakai di kartu fitur watermark.
-- Animasi kartu melayang: `--animate-float` + `@keyframes float` di `app/globals.css`, dimatikan untuk pengguna `prefers-reduced-motion`. Tidak memakai library animasi.
-- **Aset visual milik tim** ada di `public/aset/` (galeri: `docs/GALERI_ASET.html`): logo, ilustrasi `.webp`, pola latar SVG, dan ikon (turunan Lucide, lisensi ISC di `public/aset/ikon/LICENSE.txt`). Ilustrasi dipakai di hero (`desainer-di-studio`), tiga babak "Cara kerja" (`kesepakatan-kontrak`, `ulasan-karya`, `serah-terima`), dan CTA akhir (`meja-cetak`). Favicon `app/icon.svg` = `public/aset/logo/simbol.svg`.
-- Gambar di-import statis (`import x from "@/public/aset/..."`) sehingga `next/image` tahu ukurannya saat build (tanpa layout shift), membuat placeholder blur, dan menyajikan ukuran yang sesuai layar. Gambar hero memakai `preload` (pengganti `priority` di Next 16) karena terlihat pertama kali.
-- Token warna `paper` (#FBE1BC) diambil dari warna kertas ilustrasi, dipakai untuk lapisan terang di CTA akhir agar teks tetap kontras.
-- Form "Cek keaslian kontrak" adalah `<form method="get" action="/verifikasi">` biasa → berfungsi tanpa JS.
+**Arah visual "clean":** latar netral (`--page` #F4F4F1), kartu putih dengan border tipis tanpa bayangan besar, tombol pill hitam tinta (`variant="default"`), warna merek teal hanya untuk aksi terpenting (`variant="cta"`) dan aksen kecil. Sengaja dihindari: blob blur, glow, badge bertitik, label huruf kapital di atas judul, animasi melayang, dan penomoran pada konten yang bukan urutan. Nomor 01–04 hanya dipakai di "Cara kerja" karena memang langkah berurutan. Logo sementara berupa wordmark teks (`components/shared/logo.tsx`) sampai logo final dibuat.
+
+- `app/(public)/page.tsx`: Server Component statis (○ di output build), tanpa JavaScript klien. Urutan: hero → masalah → cara kerja (4 kartu bernomor, langkah terakhir disorot) → cerita tiga babak bergambar → fitur → keamanan + form cek kontrak → ajakan akhir.
+- `components/landing/showcase.tsx`: panel hero dengan ilustrasi `desainer-di-studio` dan tiga kartu catatan statis (ikon dari `public/aset/ikon`). Di layar kecil kartu turun ke bawah gambar.
+- `components/landing/arrow-pill.tsx`: tombol ajakan utama (pill + panah dalam lingkaran), dipakai hemat.
+- `components/landing/watermark-artwork.tsx`: contoh karya ber-watermark yang digambar dengan SVG + CSS, hanya untuk menjelaskan konsep.
+- `components/auth/auth-shell.tsx`: halaman masuk/daftar terbelah, form di kiri dan ilustrasi `kesepakatan-kontrak` di kanan (disembunyikan di ponsel).
+- **Aset visual tim** ada di `public/aset/` (galeri: `docs/GALERI_ASET.html`): ilustrasi `.webp`, pola latar SVG, ikon (turunan Lucide, lisensi ISC). Gambar di-import statis sehingga `next/image` tahu ukurannya saat build (tanpa layout shift), membuat placeholder blur, dan menyajikan ukuran sesuai layar. Gambar hero memakai `preload` (pengganti `priority` di Next 16).
+- Form "Cek keaslian kontrak" adalah `<form method="get" action="/verifikasi">` biasa sehingga berfungsi tanpa JS.
 - Bagian masalah sengaja belum memuat angka: data survei ditambahkan setelah survei selesai (tidak boleh mengarang angka).
 
-**Pertanyaan juri:** *"Kenapa ilustrasi watermark di landing pakai CSS, padahal aturannya watermark wajib di server?"* → Itu hanya gambar penjelas konsep, bukan karya pengguna. Karya asli pengguna selalu di-watermark oleh server (Fase 3), file asli tidak pernah dikirim ke browser.
+**Pertanyaan juri:** *"Kenapa ilustrasi watermark di landing pakai CSS, padahal aturannya watermark wajib di server?"* → Itu hanya gambar penjelas konsep, bukan karya pengguna. Karya asli pengguna selalu di-watermark oleh server (Fase 3), dan file asli tidak pernah dikirim ke browser.

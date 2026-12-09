@@ -10,7 +10,7 @@ export function WatermarkArtwork() {
   const rows = Array.from({ length: 9 }, (_, index) => index);
 
   return (
-    <div className="relative mx-auto w-[min(100%,20rem)] rounded-[1.75rem] bg-surface p-3 shadow-[0_24px_60px_-20px_rgb(11_31_42/0.35)] ring-1 ring-border">
+    <div className="relative mx-auto w-[min(100%,20rem)] rounded-[1.5rem] border border-border bg-surface p-2.5">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-ink">
         <CoffeeLogoArt />
 
@@ -30,12 +30,10 @@ export function WatermarkArtwork() {
       </div>
       <div className="flex items-center justify-between px-1.5 pt-3 pb-1">
         <div className="flex flex-col">
-          <span className="text-sm font-semibold text-ink">Logo Kedai Kopi Senja</span>
-          <span className="text-xs text-muted-foreground">Versi 2 · preview</span>
+          <span className="text-sm font-semibold text-ink">Logo Kopi Senja</span>
+          <span className="text-xs text-muted-foreground">Preview versi 2</span>
         </div>
-        <span className="rounded-full bg-warning/15 px-2.5 py-1 text-[11px] font-semibold text-warning-strong">
-          Revisi
-        </span>
+        
       </div>
     </div>
   );

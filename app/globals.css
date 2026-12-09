@@ -17,10 +17,8 @@
   --brand: #0f766e;
   --brand-light: #14b8a6;
   --coral: #f97360;
-  --page: #f6f8f7;
+  --page: #f4f4f1;
   --surface: #ffffff;
-  /* Warna kertas krem yang diambil dari ilustrasi aset (public/aset/latar). */
-  --paper: #fbe1bc;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
@@ -40,15 +38,15 @@
   --popover-foreground: var(--ink);
   --primary: var(--brand);
   --primary-foreground: #ffffff;
-  --secondary: #e6f2f0;
+  --secondary: #ebebe7;
   --secondary-foreground: var(--ink);
-  --muted: #eef2f1;
-  --muted-foreground: #4b5d66;
-  --accent: #e6f4f2;
+  --muted: #efefec;
+  --muted-foreground: #5d6266;
+  --accent: #e7f1ef;
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
-  --border: #dde5e3;
-  --input: #cfd9d7;
+  --border: #e3e3de;
+  --input: #d6d6d0;
   --ring: var(--brand-light);
   --radius: 0.75rem;
 }
@@ -61,7 +59,6 @@
   --color-primary-light: var(--brand-light);
   --color-coral: var(--coral);
   --color-surface: var(--surface);
-  --color-paper: var(--paper);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -95,28 +92,9 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
 
-  /* Bayangan lembut ber-tint ink, bukan hitam pekat */
-  --shadow-soft: 0 1px 2px rgb(11 31 42 / 0.04), 0 4px 16px rgb(11 31 42 / 0.06);
-
-  /* Gerak naik-turun pelan untuk kartu di hero landing (kelas animate-float).
-     Murni CSS, tanpa library animasi. */
-  --animate-float: float 6s ease-in-out infinite;
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-}
-
-/* Hormati pengguna yang meminta gerak dikurangi di pengaturan sistemnya. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-float {
-    animation: none;
-  }
+  /* Gaya "clean": kedalaman dari border tipis, bukan bayangan besar.
+     shadow-soft dibuat sangat tipis supaya komponen lama tetap rapi. */
+  --shadow-soft: 0 1px 2px rgb(11 31 42 / 0.04);
 }
 
 @layer base {

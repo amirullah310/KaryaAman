@@ -24,7 +24,7 @@ export function ContractArticles({
         {articles.map((a) => (
           <section key={a.number} aria-labelledby={`pasal-${a.number}`}>
             <h3 id={`pasal-${a.number}`} className="font-bold">
-              Pasal {a.number} · {a.title}
+              Pasal {a.number}: {a.title}
             </h3>
             {a.paragraphs.map((p, i) => (
               <p key={i} className="mt-1.5 break-words">

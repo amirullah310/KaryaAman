@@ -34,7 +34,7 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
             />
             <p className="text-sm font-semibold text-ink">{eventLabel(event.type)}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {ACTOR_LABEL[actor]} · <time dateTime={event.created_at}>{formatDateTime(event.created_at)}</time>
+              {ACTOR_LABEL[actor]}, <time dateTime={event.created_at}>{formatDateTime(event.created_at)}</time>
             </p>
           </li>
         );

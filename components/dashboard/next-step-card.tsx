@@ -62,7 +62,7 @@ export function NextStepCard({ projectId, status }: { projectId: string; status:
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold tracking-wide text-primary-light uppercase">Langkah berikutnya</p>
+        <p className="text-sm text-white/60">Langkah berikutnya</p>
         <p className="mt-0.5 font-semibold">{step.title}</p>
         <p className="mt-1 text-sm text-white/75">{step.description}</p>
       </div>

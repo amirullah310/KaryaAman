@@ -95,7 +95,7 @@ export function ContractPdf({ articles, projectCode, version, accepted, verifica
             // wrap={false} pada blok persetujuan: jangan terpotong ke halaman berikutnya.
             <View key={a.number} style={styles.article} wrap={!isApproval}>
               <Text style={styles.articleTitle}>
-                Pasal {a.number} · {a.title}
+                Pasal {a.number}: {a.title}
               </Text>
               <View style={isApproval ? [styles.approval, ...(accepted ? [] : [styles.approvalPending])] : []}>
                 {a.paragraphs.map((p, i) => (
