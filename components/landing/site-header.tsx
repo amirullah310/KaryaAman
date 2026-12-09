@@ -15,8 +15,8 @@ export function SiteHeader() {
   // menjadi solid setelah di-scroll; diatur kelas `header-fill` di globals.css.
   return (
     <header className="header-fill fixed inset-x-0 top-0 z-50">
-      {/* Padding kiri-kanan sama dengan hero, supaya logo sejajar dengan judul. */}
-      <div className="flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-10 xl:px-20">
+      {/* page-gutter: jarak kiri-kanan yang sama dengan isi halaman. */}
+      <div className="page-gutter flex h-16 w-full items-center justify-between gap-4">
         <Logo />
         <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
           {NAV_ITEMS.map((item) => (

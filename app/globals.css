@@ -207,11 +207,64 @@
   }
 }
 
+/*
+ * Foto hero (lihat Hero di app/(public)/page.tsx). Foto selalu selebar layar
+ * penuh: object-fit cover, ditambatkan ke bawah. Subjek foto terpotong lurus
+ * di 44% tinggi foto (separuh atasnya putih kosong); batas itu disamarkan
+ * dengan mask gradien. Dua mode, karena letak garis potong di layar
+ * bergantung pada rasio layar:
+ *
+ * 1. Default (ponsel, tablet, rasio < 8:5): garis potong jatuh di 44% atau
+ *    lebih tinggi pada kotak. Mask: transparan s.d. 44%, pekat di 68%.
+ *
+ * 2. Layar lebar (rasio >= 8:5): foto diperbesar mengikuti lebar layar
+ *    sehingga bagian atasnya terpotong dan garis potong naik ke sekitar 20%
+ *    teratas kotak (atau di atasnya). Mask: transparan s.d. 20%, pekat di 45%.
+ */
+.hero-photo {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 55svh;
+}
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+  mask-image: linear-gradient(to bottom, transparent 44%, black 68%);
+}
+@media (min-width: 640px) {
+  .hero-photo {
+    height: 62svh;
+  }
+}
+@media (min-aspect-ratio: 8/5) {
+  .hero-photo img {
+    mask-image: linear-gradient(to bottom, transparent 20%, black 45%);
+  }
+}
+
+
 /* Klik tautan navbar (#alur, #keamanan) menggulir halus. scroll-padding
    memberi jarak setinggi navbar yang menempel di atas. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+}
+
+/*
+ * Jarak kiri-kanan halaman landing. Dipakai bersama oleh navbar, hero, panel,
+ * dan footer, supaya tepi kiri semuanya segaris dengan logo navbar.
+ */
+@utility page-gutter {
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 5rem;
+  }
 }
 
 /* Pengguna yang meminta gerak dikurangi tidak melihat animasi apa pun. */

@@ -22,7 +22,7 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="bg-background">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 pt-14 pb-8 sm:px-8">
+      <div className="page-gutter flex w-full flex-col gap-12 pt-14 pb-8">
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr]">
           <div className="flex flex-col gap-3">
             <Logo />

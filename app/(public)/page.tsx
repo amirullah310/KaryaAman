@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
-import heroBackground from "@/public/aset/latar/hero-karyaaman.webp";
+import heroBackground from "@/public/aset/latar/hero-ulasan-karya.webp";
 import artworkReview from "@/public/aset/ilustrasi/ulasan-karya.webp";
 import contractAgreement from "@/public/aset/ilustrasi/kesepakatan-kontrak.webp";
 import handover from "@/public/aset/ilustrasi/serah-terima.webp";
@@ -31,7 +31,7 @@ export default function HomePage() {
       <SiteHeader />
       <main id="konten" className="flex flex-1 flex-col">
         <Hero />
-        <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-4">
+        <div className="page-gutter flex flex-col gap-3 pt-3 pb-4 sm:gap-4">
           <Problems />
           <Flow />
           <Stories />
@@ -52,7 +52,7 @@ export default function HomePage() {
 // sedang tergeser animasi, sehingga panel bisa berhenti di bawah navbar.
 function Panel({ id, className, ...props }: React.ComponentProps<"section">) {
   return (
-    <div id={id} className="mx-auto w-full max-w-7xl">
+    <div id={id} className="w-full">
       <section className={cn("reveal rounded-2xl", className)} {...props} />
     </div>
   );
@@ -62,21 +62,14 @@ function Panel({ id, className, ...props }: React.ComponentProps<"section">) {
 /* Hero                                                               */
 /* ------------------------------------------------------------------ */
 
-// Angka di hero adalah parameter sistem yang nyata, bukan statistik karangan.
-const FACTS = [
-  { value: "Rp0", label: "biaya untuk freelancer" },
-  { value: "60 dtk", label: "umur link unduh file asli" },
-  { value: "0", label: "akun yang perlu dibuat klien" },
-];
-
 /*
- * Hero selebar dan setinggi layar (100svh); navbar fixed melayang di atasnya,
- * jadi isi hero diberi jarak atas 4rem (tinggi navbar).
- * Gambar memakai object-contain rata kanan-bawah: gambar selalu tampil utuh
- * (tidak terpotong) dan sisa ruang terisi warna latar yang sama persis
- * dengan latar gambar (--hero), sehingga terlihat menyatu.
- * - Layar xl ke atas: gambar menjadi latar penuh hero, teks di area putih kiri.
- * - Layar lebih kecil: teks di atas, gambar di bawah agar tidak menabrak teks.
+ * Hero setinggi layar (100svh); navbar fixed melayang di atasnya, jadi isi
+ * hero diberi jarak atas 4rem (tinggi navbar). Teks rata kiri di atas.
+ *
+ * Foto ditambatkan di dasar hero, selalu selebar layar penuh.
+ * Subjeknya terpotong lurus di 44% tinggi foto, dan batas atas itu
+ * disamarkan dengan mask-image (.hero-photo di globals.css) sehingga foto
+ * muncul perlahan dari latar. Area foto yang transparan boleh di belakang teks.
  */
 function Hero() {
   return (
@@ -84,14 +77,16 @@ function Hero() {
       aria-labelledby="hero-judul"
       className="relative flex min-h-svh flex-col overflow-hidden bg-hero pt-16"
     >
-      <div className="relative z-10 flex flex-col gap-6 px-5 pt-8 sm:px-10 sm:pt-14 xl:my-auto xl:max-w-[30rem] xl:box-content xl:pt-0 xl:pl-20 2xl:max-w-[34rem]">
+      <div className="page-gutter relative z-10 flex flex-col items-start gap-5 pt-8 sm:pt-[7svh]">
+        {/* Mulai lg judul dibuat satu baris (ukuran ikut lebar layar lewat
+            clamp) agar blok teks pendek dan ada jarak lega dari foto. */}
         <h1
           id="hero-judul"
-          className="text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.05em] text-ink sm:text-6xl 2xl:text-7xl"
+          className="text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.05em] text-ink sm:text-6xl lg:text-[clamp(3rem,4.4vw,5rem)] lg:whitespace-nowrap"
         >
           Karyamu aman sampai dibayar lunas.
         </h1>
-        <p className="max-w-[30rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           Kontrak yang disetujui klien, preview ber-watermark dengan jatah revisi terhitung,
           dan file asli yang baru terbuka setelah pembayaran masuk.
         </p>
@@ -103,27 +98,17 @@ function Hero() {
             <a href="#alur">Lihat alurnya</a>
           </Button>
         </div>
-        <dl className="grid max-w-[30rem] grid-cols-3 gap-4 border-t border-border pt-5">
-          {FACTS.map((fact) => (
-            <div key={fact.label} className="flex flex-col gap-1">
-              <dt className="order-2 text-xs leading-snug text-muted-foreground">{fact.label}</dt>
-              <dd className="text-2xl font-semibold tracking-[-0.04em] text-ink tabular-nums">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
-      {/* Di xl, area gambar dimulai tepat di bawah navbar (top-16) agar tombol
-          navbar tidak menimpa gambar. Latar di atasnya sewarna, jadi tetap menyatu. */}
-      <div className="relative min-h-64 flex-1 xl:absolute xl:inset-x-0 xl:top-16 xl:bottom-0">
+      {/* Foto selebar layar; ukuran dan mask diatur kelas .hero-photo di globals.css. */}
+      <div className="hero-photo">
         <Image
           src={heroBackground}
-          alt="Tumpukan kertas kuning dijepit penjepit kertas dan dililit pita hitam."
-          fill
+          alt="Desainer dan klien meninjau karya hitam-kuning di tablet menggunakan stylus."
           preload
           placeholder="blur"
-          sizes="100vw"
-          className="object-contain object-right-bottom"
+          // Di layar tegak lebar foto = tinggi kotak x rasio foto (sekitar 115vh).
+          sizes="(min-aspect-ratio: 8/5) 100vw, 115vh"
         />
       </div>
     </section>
