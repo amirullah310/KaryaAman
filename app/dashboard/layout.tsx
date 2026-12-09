@@ -31,7 +31,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-surface px-4 sm:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/95 px-4 sm:px-8">
           <Logo className="md:hidden" />
           <p className="hidden text-sm text-muted-foreground md:block">
             Halo, <span className="font-semibold text-ink">{name || email}</span>

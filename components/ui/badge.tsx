@@ -18,29 +18,28 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
-        // Cap stempel: bingkai tinta tipis, huruf kapital rapat seperti cap
-        // karet sungguhan. Warnanya diatur oleh `tone` di bawah.
-        stamp:
-          "h-6 rounded-[3px] border-[1.5px] border-current bg-transparent px-2 text-[11px] font-bold tracking-[0.08em] uppercase",
+        // Label status: kotak kecil bersudut tegas, huruf tebal. Warnanya
+        // diatur oleh `tone` di bawah (aturan skill shadcn: varian, bukan
+        // className warna di tempat pemakaian).
+        status: "h-6 rounded-[5px] px-2 text-xs font-semibold",
       },
-      // Nada tinta cap. Hanya berpengaruh pada variant="stamp".
-      // Semua warna teks memenuhi kontras AA di atas putih dan latar halaman.
+      // Nada label status. Hanya berpengaruh pada variant="status".
+      // neutral = abu, outline = bingkai hitam, solid = hitam,
+      // highlight = kuning (butuh perhatian), danger = merah (dibatalkan).
       tone: {
         neutral: "",
-        brand: "",
-        alert: "",
-        success: "",
-        warning: "",
+        outline: "",
+        solid: "",
+        highlight: "",
         danger: "",
       },
     },
     compoundVariants: [
-      { variant: "stamp", tone: "neutral", className: "text-muted-foreground" },
-      { variant: "stamp", tone: "brand", className: "text-primary" },
-      { variant: "stamp", tone: "alert", className: "text-coral-strong" },
-      { variant: "stamp", tone: "success", className: "text-success-strong" },
-      { variant: "stamp", tone: "warning", className: "text-warning-strong" },
-      { variant: "stamp", tone: "danger", className: "text-danger-strong" },
+      { variant: "status", tone: "neutral", className: "bg-muted text-muted-foreground" },
+      { variant: "status", tone: "outline", className: "border-ink text-ink" },
+      { variant: "status", tone: "solid", className: "bg-ink text-white" },
+      { variant: "status", tone: "highlight", className: "bg-highlight text-ink" },
+      { variant: "status", tone: "danger", className: "bg-danger/10 text-danger-strong" },
     ],
     defaultVariants: {
       variant: "default",

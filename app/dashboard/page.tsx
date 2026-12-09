@@ -56,18 +56,18 @@ export default async function DashboardPage() {
         }
       />
 
-      {/* gap-px di atas latar border = garis pemisah 1px antarkolom di semua ukuran layar */}
-      <dl className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-border sm:grid-cols-3">
+      {/* Tiga panel angka terpisah, angka besar dan rapat seperti slide ringkasan */}
+      <dl className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col gap-1 bg-surface px-5 py-4 last:col-span-2 sm:last:col-span-1">
-            <dt className="text-sm text-muted-foreground">{stat.label}</dt>
-            <dd className="truncate text-2xl font-bold tracking-tight text-ink tabular-nums">{stat.value}</dd>
+          <div key={stat.label} className="flex flex-col gap-3 rounded-xl bg-surface p-5 ring-1 ring-border last:col-span-2 sm:last:col-span-1">
+            <dt className="order-2 text-sm text-muted-foreground">{stat.label}</dt>
+            <dd className="truncate text-3xl font-semibold tracking-[-0.04em] text-ink tabular-nums sm:text-4xl">{stat.value}</dd>
           </div>
         ))}
       </dl>
 
       {list.length === 0 ? (
-        <Empty className="rounded-lg border border-dashed border-input bg-surface">
+        <Empty className="rounded-xl bg-surface ring-1 ring-border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <FolderPlus aria-hidden />
@@ -87,11 +87,11 @@ export default async function DashboardPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <section aria-labelledby="daftar-proyek" className="rounded-lg bg-surface ring-1 ring-border">
+        <section aria-labelledby="daftar-proyek" className="rounded-xl bg-surface ring-1 ring-border">
           <h2 id="daftar-proyek" className="sr-only">
             Daftar proyek
           </h2>
-          <ul className="divide-y divide-dashed divide-input">
+          <ul className="divide-y divide-border">
             {list.map((p) => (
               <li key={p.id}>
                 <ProjectRow

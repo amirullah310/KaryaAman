@@ -77,7 +77,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verifikas
       <Logo className="mb-8 self-center text-lg" />
       <div className="rounded-lg bg-surface p-6 ring-1 ring-border sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+          <span className="flex size-10 items-center justify-center rounded-md bg-highlight text-ink">
             <ShieldCheck className="size-5" aria-hidden />
           </span>
           <div>

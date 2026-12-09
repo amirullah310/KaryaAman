@@ -51,7 +51,7 @@ async function renderText(label: string, color: string, alphaPercent: number, si
 async function buildTile(label: string, imageWidth: number): Promise<Buffer> {
   const size = fontSizeFor(imageWidth);
   const light = await renderText(label, "#FFFFFF", 45, size);
-  const dark = await renderText(label, "#0B1F2A", 30, size);
+  const dark = await renderText(label, "#111111", 30, size);
 
   const offset = Math.max(1, Math.round(size / 14));
   const gapX = Math.round(size * 2);

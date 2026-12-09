@@ -6,7 +6,7 @@ type TimelineEvent = { id: number; actor: string; type: string; created_at: stri
 
 const ACTOR_DOT: Record<EventActor, string> = {
   freelancer: "bg-primary",
-  client: "bg-coral",
+  client: "bg-highlight shadow-[inset_0_0_0_1.5px_var(--ink)]",
   system: "bg-muted-foreground",
 };
 

@@ -11,8 +11,8 @@ import { CONTRACT_DISCLAIMER, type ContractArticle } from "./articles";
 // kata Indonesia terpotong aneh ("Mer-ancang"). Kata tidak dipenggal sama sekali.
 Font.registerHyphenationCallback((word) => [word]);
 
-const INK = "#0B1F2A";
-const PRIMARY = "#0F766E";
+const INK = "#111111";
+const PRIMARY = "#111111"; // kuning merek tidak terbaca sebagai teks di kertas putih
 const MUTED = "#4B5D66";
 const BORDER = "#DDE5E3";
 

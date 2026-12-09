@@ -20,14 +20,14 @@ export function AuthShell({
       <div className="flex flex-col px-5 py-8 sm:px-10">
         <Logo />
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h1 className="text-4xl font-bold tracking-[-0.035em] text-ink">{title}</h1>
+          <h1 className="text-5xl leading-none font-semibold tracking-[-0.05em] text-ink">{title}</h1>
           <p className="mt-3 mb-8 text-muted-foreground">{description}</p>
           {children}
         </div>
       </div>
 
       <div className="hidden p-3 lg:block">
-        <div className="relative h-full overflow-hidden rounded-lg bg-ink">
+        <div className="relative h-full overflow-hidden rounded-2xl bg-ink">
           <Image
             src={contractAgreement}
             alt=""
@@ -36,12 +36,12 @@ export function AuthShell({
             sizes="50vw"
             className="absolute inset-0 size-full object-cover"
           />
-          {/* Kutipan di bawah gambar, di atas pita gelap agar kontras terjaga */}
-          <figure className="absolute inset-x-3 bottom-3 rounded-md bg-ink p-6 text-white">
-            <blockquote className="text-lg leading-snug font-medium tracking-tight">
+          {/* Kutipan di kartu kuning padat (teks hitam) agar kontras terjaga */}
+          <figure className="absolute inset-x-4 bottom-4 rounded-xl bg-highlight p-6 text-ink">
+            <blockquote className="text-2xl leading-tight font-semibold tracking-[-0.03em]">
               “Sepakat di awal, dibayar di akhir. Karya baru berpindah tangan setelah lunas.”
             </blockquote>
-            <figcaption className="mt-3 text-sm text-white/60">Prinsip kerja KaryaAman</figcaption>
+            <figcaption className="mt-3 text-sm text-ink/70">Prinsip kerja KaryaAman</figcaption>
           </figure>
         </div>
       </div>

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${jakarta.variable} h-full antialiased`}>
+    <html lang="id" data-scroll-behavior="smooth" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {/* Skip link (WCAG 2.4.1): pengguna keyboard bisa melompati navigasi.
             Tersembunyi sampai difokus dengan Tab. */}

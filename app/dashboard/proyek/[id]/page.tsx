@@ -131,7 +131,7 @@ export default async function ProjectDetailPage({
           <span className="text-sm text-muted-foreground tabular-nums">{project.code}</span>
           <StatusBadge status={project.status} />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{project.title}</h1>
+        <h1 className="text-3xl leading-tight font-semibold tracking-[-0.04em] text-ink sm:text-4xl">{project.title}</h1>
         <div className="rounded-lg bg-surface p-4 ring-1 ring-border">
           <FlowStepper status={project.status} />
         </div>

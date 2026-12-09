@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><defs><pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0h32" fill="none" stroke="#0F766E" opacity=".18"/></pattern></defs><rect width="100%" height="100%" fill="#F6F8F7"/><rect width="100%" height="100%" fill="url(#p)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#FFFFFF"/><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 100V0h100" fill="none" stroke="#111111" stroke-width="3"/></pattern></defs><rect x="900" width="700" height="900" fill="url(#grid)"/><path d="M1200 300h200v200h-200z" fill="#FFEA00"/><path d="M1400 500h200v200h-200z" fill="#111111"/>
+</svg>

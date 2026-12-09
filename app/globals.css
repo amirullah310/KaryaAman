@@ -3,14 +3,57 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Arah visual: "kuitansi & stempel". Aplikasi ini mengurus dokumen kerja
- * (kontrak, tagihan, bukti lunas), jadi UI meminjam bahasa visual dokumen
- * Indonesia: kertas kuitansi, garis isian, tepi sobekan, dan cap stempel.
- * Cap berwarna koral adalah satu-satunya elemen "berani"; sisanya tenang.
+ * Arah visual: monokrom + satu aksen kuning (gaya editorial "Swiss").
+ * Hitam, putih, dan abu mengerjakan hampir semuanya; kuning #FFEA00 hanya
+ * dipakai untuk menandai hal yang harus diperhatikan (aksi utama, tagihan,
+ * langkah yang sedang berjalan), seperti stabilo di atas dokumen.
+ * Palet ini sama dengan aset di public/aset/ dan logo "K".
  *
- * Design token KaryaAman (PRD §9, .agents/rules/ui-design.md).
  * Nilai warna asli ditulis sekali di :root, lalu dipetakan ke kelas Tailwind
- * lewat @theme inline (mis. bg-primary, text-ink, bg-coral).
+ * lewat @theme inline (mis. bg-primary, text-ink, bg-highlight).
+ *
+ * Catatan penamaan: `primary` = hitam (tombol, tautan) karena kuning tidak
+ * terbaca sebagai teks di atas putih. Kuningnya bernama `highlight` dan
+ * SELALU dipasangkan dengan teks hitam (kontras ~17:1).
+ */
+:root {
+  /* Palet merek */
+  --ink: #111111;
+  --highlight: #ffea00;
+  --page: #f3f3f1; /* abu sangat terang, panel putih menonjol di atasnya */
+  --surface: #ffffff;
+  --hero: #fefefe; /* persis warna latar gambar hero, supaya tidak tampak tepi kotak */
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  /* Versi gelap untuk teks kecil di atas latar tint agar kontras AA. */
+  --warning-strong: #92400e;
+  --success-strong: #166534;
+  --danger-strong: #b91c1c;
+
+  /* Variabel semantik yang dipakai komponen shadcn/ui */
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: #e9e9e6;
+  --secondary-foreground: var(--ink);
+  --muted: #ececea;
+  --muted-foreground: #5a5a57;
+  --accent: #ececea;
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: #e1e1de;
+  --input: #cacac6;
+  --ring: var(--ink);
+  --radius: 0.875rem; /* panel membulat lembut seperti slide editorial */
+}
+
+@theme inline (mis. bg-primary, text-ink, bg-coral).
  *
  * Catatan penamaan: di shadcn/ui, "accent" berarti warna latar saat hover menu.
  * Karena itu aksen koral (#F97360) untuk CTA diberi nama `coral` agar tidak
@@ -61,13 +104,12 @@
   --font-heading: var(--font-jakarta);
 
   --color-ink: var(--ink);
-  --color-primary-light: var(--brand-light);
-  --color-coral: var(--coral);
+  --color-highlight: var(--highlight);
   --color-surface: var(--surface);
+  --color-hero: var(--hero);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --color-coral-strong: var(--coral-strong);
   --color-warning-strong: var(--warning-strong);
   --color-success-strong: var(--success-strong);
   --color-danger-strong: var(--danger-strong);
@@ -97,32 +139,54 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
 
-  /* Gaya "clean": kedalaman dari border tipis, bukan bayangan besar.
-     shadow-soft dibuat sangat tipis supaya komponen lama tetap rapi. */
-  --shadow-soft: 0 1px 2px rgb(11 31 42 / 0.04);
-  /* Bayangan "kertas di atas meja": tipis dan rendah, untuk dokumen saja. */
-  --shadow-paper: 0 1px 0 rgb(11 31 42 / 0.06), 0 12px 24px -16px rgb(11 31 42 / 0.25);
+  /* Kedalaman dari kontras panel (putih di atas abu, hitam di atas putih),
+     bukan bayangan. shadow-soft dibiarkan sangat tipis. */
+  --shadow-soft: 0 1px 2px rgb(17 17 17 / 0.04);
+}
 
-  /* Satu momen gerak: cap stempel "dicapkan" sekali saat muncul. */
-  --animate-stamp: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.6s both;
-  @keyframes stamp {
-    from {
-      opacity: 0;
-      transform: scale(1.6) rotate(var(--stamp-rotate, -8deg));
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) rotate(var(--stamp-rotate, -8deg));
+/*
+ * Animasi masuk/keluar saat di-scroll memakai CSS scroll-driven animation:
+ * progres animasi dikaitkan ke posisi elemen di layar (`view()`), bukan ke
+ * waktu. Tanpa JavaScript dan tanpa library. Panel muncul dari bawah saat
+ * masuk layar, lalu memudar saat keluar di atas.
+ * Dibungkus @supports: browser yang belum mendukung menampilkan konten
+ * biasa tanpa animasi, jadi tidak ada konten yang tersembunyi.
+ */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 4rem;
+    scale: 0.96;
+  }
+}
+@keyframes reveal-out {
+  to {
+    opacity: 0;
+    translate: 0 -2rem;
+    scale: 0.98;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      /* reveal-out hanya `forwards`: sebelum fase keluar dimulai ia tidak
+         aktif, sehingga tidak menimpa hasil reveal-in. */
+      animation:
+        reveal-in linear both,
+        reveal-out linear forwards;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% entry 80%,
+        exit 20% exit 100%;
     }
   }
 }
 
-/* Tepi kertas berlubang seperti kuitansi sobek (atas dan bawah). */
-@utility edge-perforated {
-  --hole: 6px;
-  mask:
-    radial-gradient(circle at 50% 0, transparent var(--hole), black calc(var(--hole) + 0.5px)) top / 18px 51% repeat-x,
-    radial-gradient(circle at 50% 100%, transparent var(--hole), black calc(var(--hole) + 0.5px)) bottom / 18px 51% repeat-x;
+/* Klik tautan navbar (#alur, #keamanan) menggulir halus. scroll-padding
+   memberi jarak setinggi navbar yang menempel di atas. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 /* Pengguna yang meminta gerak dikurangi tidak melihat animasi apa pun. */

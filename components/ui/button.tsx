@@ -8,11 +8,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Tombol utama: hitam tinta, bentuk pill. Netral agar warna merek
-        // tidak "berteriak" di setiap layar.
+        // Tombol utama: hitam. Netral agar kuning tetap langka.
         default: "bg-ink text-white hover:bg-ink/85",
-        // Aksi terpenting di satu layar (Kirim ke klien, Bayar): warna merek.
-        cta: "bg-primary text-primary-foreground hover:bg-primary/90",
+        // Aksi terpenting di satu layar (Proyek baru, Kirim, Bayar): kuning
+        // dengan teks hitam. Kuning tidak pernah dipakai dengan teks putih.
+        cta: "bg-highlight text-ink hover:bg-[color-mix(in_oklch,var(--highlight),black_8%)]",
         outline:
           "border-input bg-surface text-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

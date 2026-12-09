@@ -58,7 +58,7 @@ export function NextStepCard({ projectId, status }: { projectId: string; status:
   const Icon = step.icon;
   return (
     <div className="flex flex-col gap-4 rounded-lg bg-ink p-5 text-white sm:flex-row sm:items-center sm:p-6">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-white/10 text-primary-light">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-highlight text-ink">
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
@@ -67,9 +67,9 @@ export function NextStepCard({ projectId, status }: { projectId: string; status:
         <p className="mt-1 text-sm text-white/75">{step.description}</p>
       </div>
       {step.tab && step.cta && (
-        // Varian secondary: latar terang + teks tinta eksplisit, jadi tetap
-        // terbaca di atas blok gelap (outline mewarisi warna teks putih induknya).
-        <Button asChild variant="secondary" className="self-start sm:self-auto">
+        // Varian cta (kuning, teks hitam): satu-satunya aksi yang disorot di
+        // halaman detail, dan kontrasnya tinggi di atas blok hitam.
+        <Button asChild variant="cta" className="self-start sm:self-auto">
           <Link href={`/dashboard/proyek/${projectId}?tab=${step.tab}`} scroll={false}>
             {step.cta}
           </Link>

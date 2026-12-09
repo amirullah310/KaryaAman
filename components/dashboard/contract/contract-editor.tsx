@@ -393,7 +393,7 @@ export function ContractEditor({ projectId, projectCode, mode, defaultValues, fr
             mobileView === "form" && "hidden lg:block",
           )}
         >
-          <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+          <p className="mb-4 inline-flex items-center gap-1.5 rounded-[5px] bg-highlight px-2 py-1 text-xs font-semibold text-ink">
             <Eye className="size-3.5" aria-hidden />
             Pratinjau langsung
           </p>

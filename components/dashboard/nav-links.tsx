@@ -48,11 +48,9 @@ export function SidebarNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              // Item aktif ditandai garis tinta di kiri, seperti penanda halaman buku.
-              "flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-sm font-medium transition-colors",
-              active
-                ? "border-ink bg-accent text-ink"
-                : "border-transparent text-muted-foreground hover:bg-accent/60 hover:text-ink",
+              // Item aktif: blok hitam penuh, kontras tegas tanpa efek tambahan.
+              "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+              active ? "bg-ink text-white" : "text-muted-foreground hover:bg-muted hover:text-ink",
             )}
           >
             <Icon className="size-[18px]" aria-hidden />
@@ -87,7 +85,7 @@ export function BottomNav() {
             <span
               className={cn(
                 "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                active && "bg-accent",
+                active && "bg-highlight text-ink",
               )}
             >
               <Icon className="size-5" aria-hidden />

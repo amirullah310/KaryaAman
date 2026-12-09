@@ -21,14 +21,14 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-14 pb-8 sm:px-6">
+    <footer className="bg-background">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 pt-14 pb-8 sm:px-8">
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr]">
           <div className="flex flex-col gap-3">
             <Logo />
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Workspace perlindungan kerja untuk freelancer kreatif yang mendapat klien dari DM
-            Instagram, WhatsApp, atau kenalan. Mendukung SDG 8: pekerjaan layak dan
+              Workspace perlindungan kerja untuk freelancer kreatif yang mendapat klien dari DM
+              Instagram, WhatsApp, atau kenalan. Mendukung SDG 8: pekerjaan layak dan
               pertumbuhan ekonomi.
             </p>
           </div>

@@ -6,8 +6,8 @@ import { FLOW_STEPS, getFlowStep, type ProjectStatus } from "@/lib/project-statu
  * Stepper alur Kontrak → Hasil Karya → Pembayaran → Unduh.
  * Dipakai konsisten di dashboard freelancer dan halaman klien (PRD §9).
  *
- * Gaya formulir: kotak bernomor, dicentang teal saat selesai, berbingkai
- * tinta saat sedang berjalan, dan putus-putus untuk langkah yang belum tiba.
+ * Kotak bernomor: hitam bercentang saat selesai, kuning saat sedang berjalan
+ * (satu-satunya yang disorot), dan abu untuk langkah yang belum tiba.
  */
 export function FlowStepper({ status, className }: { status: ProjectStatus; className?: string }) {
   const current = getFlowStep(status);
@@ -31,15 +31,15 @@ export function FlowStepper({ status, className }: { status: ProjectStatus; clas
                 className={cn(
                   "h-0 flex-1 border-t-2",
                   index === 0 && "invisible",
-                  done || active ? "border-primary" : "border-dashed border-input",
+                  done || active ? "border-ink" : "border-border",
                 )}
               />
               <span
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-[4px] text-sm font-bold tabular-nums",
-                  done && "bg-primary text-primary-foreground",
-                  active && "border-2 border-ink bg-surface text-ink",
-                  !done && !active && "border-2 border-dashed border-input bg-surface text-muted-foreground",
+                  "flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-bold tabular-nums",
+                  done && "bg-ink text-white",
+                  active && "bg-highlight text-ink",
+                  !done && !active && "bg-muted text-muted-foreground",
                 )}
               >
                 {done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : index + 1}
@@ -48,14 +48,14 @@ export function FlowStepper({ status, className }: { status: ProjectStatus; clas
                 className={cn(
                   "h-0 flex-1 border-t-2",
                   index === FLOW_STEPS.length - 1 && "invisible",
-                  done ? "border-primary" : "border-dashed border-input",
+                  done ? "border-ink" : "border-border",
                 )}
               />
             </div>
             <span
               className={cn(
                 "text-[11px] leading-tight sm:text-xs",
-                active ? "font-semibold text-ink" : done ? "font-medium text-primary" : "text-muted-foreground",
+                active || done ? "font-semibold text-ink" : "text-muted-foreground",
               )}
             >
               {label}

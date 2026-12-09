@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Download, Hammer, Lock, MessageCircle } from "lucide-react";
+import { Check, Download, Hammer, Lock, MessageCircle } from "lucide-react";
 import {
   getCurrentContract,
   getFreelancerPublicProfile,
@@ -15,7 +15,7 @@ import { formatWhatsappLocal } from "@/lib/phone";
 import { logEvent } from "@/lib/events";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Stamp } from "@/components/shared/stamp";
+import { Logo } from "@/components/shared/logo";
 import { FlowStepper } from "@/components/shared/flow-stepper";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Timeline } from "@/components/shared/timeline";
@@ -101,7 +101,7 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
     <div className="flex min-h-dvh flex-col">
       <header className="border-b bg-surface">
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-          <span className="font-bold tracking-tight text-ink">KaryaAman</span>
+          <Logo className="text-base" />
           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <Lock className="size-3.5" aria-hidden />
             Halaman pribadi klien
@@ -116,11 +116,11 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
             <span className="text-sm text-muted-foreground tabular-nums">{project.code}</span>
             <StatusBadge status={project.status} />
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">{project.title}</h1>
+          <h1 className="mt-3 text-3xl leading-tight font-semibold tracking-[-0.04em] text-ink">{project.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Untuk {project.client_name}</p>
 
-          <div className="mt-5 flex items-center gap-3 border-y border-dashed border-input py-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
+          <div className="mt-5 flex items-center gap-3 rounded-lg bg-muted p-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">
               {freelancerName.charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
@@ -151,15 +151,15 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
         {project.status === "awaiting_agreement" && contract && terms && (
           <>
             <section className="rounded-lg bg-surface p-5 ring-1 ring-border sm:p-6">
-              <p className="text-sm font-medium text-primary">Langkah 1 dari 4</p>
+              <p className="text-sm font-medium text-muted-foreground">Langkah 1 dari 4</p>
               <h2 className="mt-1 text-lg font-bold text-ink">Baca dan setujui kontrak kerja</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Kontrak ini mengatur harga, jumlah revisi, dan kapan file asli diserahkan. Setelah kamu setuju,{" "}
                 {freelancerName} mulai bekerja.
               </p>
-              <dl className="mt-5 grid grid-cols-2 border-t border-ink sm:grid-cols-4">
+              <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {highlights.map(({ label, value }) => (
-                  <div key={label} className="flex flex-col gap-1 border-b border-dashed border-input py-3 pr-3">
+                  <div key={label} className="flex flex-col gap-1 rounded-lg bg-muted p-3">
                     <dt className="text-xs text-muted-foreground">{label}</dt>
                     <dd className="text-sm font-semibold text-ink">{value}</dd>
                   </div>
@@ -167,8 +167,8 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
               </dl>
             </section>
 
-            {/* Kontrak sebagai selembar dokumen bertepi berlubang */}
-            <section className="edge-perforated bg-surface px-5 py-10 shadow-paper sm:px-10">
+            {/* Kontrak sebagai selembar dokumen putih */}
+            <section className="rounded-2xl bg-surface px-5 py-8 ring-1 ring-border sm:px-10 sm:py-10">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-muted-foreground">Versi {contract.version}</p>
                 <Button asChild variant="outline" size="sm">
@@ -181,8 +181,9 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
               <ContractArticles articles={articles} heading="Perjanjian Kerja Jasa Kreatif" />
             </section>
 
-            <section className="rounded-lg border-2 border-ink bg-surface p-5 sm:p-6">
-              <h2 className="mb-4 text-lg font-bold text-ink">Persetujuan</h2>
+            {/* Satu-satunya panel kuning di halaman: aksi yang ditunggu dari klien. */}
+            <section className="rounded-2xl bg-highlight p-5 text-ink sm:p-6">
+              <h2 className="mb-4 text-lg font-bold">Persetujuan</h2>
               <AcceptContractForm
                 token={token}
                 contractId={contract.id}
@@ -197,9 +198,9 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
         {accepted && contract && (
           <section className="rounded-lg bg-surface p-5 ring-1 ring-border sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <Stamp tone="brand" rotate={-6} caption={formatDateTime(contract.accepted_at!).split(",")[0]}>
-                Disetujui
-              </Stamp>
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-ink text-highlight">
+                <Check className="size-6" strokeWidth={3} aria-hidden />
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink">Kontrak disetujui oleh {contract.accepted_name}</p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
@@ -218,7 +219,7 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
 
         {/* Langkah 2: menunggu karya (fitur unggah & preview di Fase 3–4) */}
         {project.status === "active" && (
-          <Empty className="rounded-lg border border-dashed border-input bg-surface">
+          <Empty className="rounded-xl bg-surface ring-1 ring-border">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <Hammer aria-hidden />
