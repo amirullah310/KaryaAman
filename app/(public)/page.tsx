@@ -70,29 +70,30 @@ const FACTS = [
 ];
 
 /*
- * Hero selebar layar dan setinggi layar dikurangi navbar (4rem), jadi navbar +
- * hero = tepat 100svh. Latar gambar berwarna putih di kiri, tempat teks.
- * - Layar xl ke atas: gambar menutupi seluruh hero, teks di area putih kiri.
- * - Layar lebih kecil: teks di atas, gambar di bawah. Gambar memakai
- *   object-contain + rata kanan-bawah; latarnya putih sehingga menyatu.
+ * Hero selebar dan setinggi layar (100svh); navbar fixed melayang di atasnya,
+ * jadi isi hero diberi jarak atas 4rem (tinggi navbar).
+ * Gambar memakai object-contain rata kanan-bawah: gambar selalu tampil utuh
+ * (tidak terpotong) dan sisa ruang terisi warna latar yang sama persis
+ * dengan latar gambar (--hero), sehingga terlihat menyatu.
+ * - Layar xl ke atas: gambar menjadi latar penuh hero, teks di area putih kiri.
+ * - Layar lebih kecil: teks di atas, gambar di bawah agar tidak menabrak teks.
  */
 function Hero() {
   return (
     <section
       aria-labelledby="hero-judul"
-      className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-hero"
+      className="relative flex min-h-svh flex-col overflow-hidden bg-hero pt-16"
     >
-      <div className="relative z-10 flex flex-col gap-7 px-5 pt-8 sm:px-10 sm:pt-14 xl:my-auto xl:max-w-[36rem] xl:box-content xl:px-20 xl:pt-0">
+      <div className="relative z-10 flex flex-col gap-6 px-5 pt-8 sm:px-10 sm:pt-14 xl:my-auto xl:max-w-[30rem] xl:box-content xl:pt-0 xl:pl-20 2xl:max-w-[34rem]">
         <h1
           id="hero-judul"
-          className="text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.05em] text-ink sm:text-7xl"
+          className="text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.05em] text-ink sm:text-6xl 2xl:text-7xl"
         >
           Karyamu aman sampai dibayar lunas.
         </h1>
-        <p className="max-w-[32rem] text-lg leading-relaxed text-muted-foreground">
-          Kontrak yang disetujui klien, preview ber-watermark dengan jatah revisi yang
-          terhitung, dan file asli yang baru terbuka setelah pembayaran masuk. Untuk
-          freelancer kreatif yang mendapat klien dari DM dan WhatsApp.
+        <p className="max-w-[30rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+          Kontrak yang disetujui klien, preview ber-watermark dengan jatah revisi terhitung,
+          dan file asli yang baru terbuka setelah pembayaran masuk.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="cta" size="lg" className="h-12 px-6 text-base">
@@ -102,27 +103,27 @@ function Hero() {
             <a href="#alur">Lihat alurnya</a>
           </Button>
         </div>
-        <dl className="grid max-w-[32rem] grid-cols-3 gap-4 border-t border-border pt-6">
+        <dl className="grid max-w-[30rem] grid-cols-3 gap-4 border-t border-border pt-5">
           {FACTS.map((fact) => (
             <div key={fact.label} className="flex flex-col gap-1">
-              <dt className="order-2 text-xs leading-snug text-muted-foreground sm:text-sm">{fact.label}</dt>
-              <dd className="text-2xl font-semibold tracking-[-0.04em] text-ink tabular-nums sm:text-3xl">
-                {fact.value}
-              </dd>
+              <dt className="order-2 text-xs leading-snug text-muted-foreground">{fact.label}</dt>
+              <dd className="text-2xl font-semibold tracking-[-0.04em] text-ink tabular-nums">{fact.value}</dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <div className="relative min-h-64 flex-1 xl:absolute xl:inset-0">
+      {/* Di xl, area gambar dimulai tepat di bawah navbar (top-16) agar tombol
+          navbar tidak menimpa gambar. Latar di atasnya sewarna, jadi tetap menyatu. */}
+      <div className="relative min-h-64 flex-1 xl:absolute xl:inset-x-0 xl:top-16 xl:bottom-0">
         <Image
           src={heroBackground}
           alt="Tumpukan kertas kuning dijepit penjepit kertas dan dililit pita hitam."
           fill
           preload
           placeholder="blur"
-          sizes="85vw"
-          className="origin-bottom-right scale-85 object-contain object-right-bottom xl:origin-right xl:object-cover xl:object-right"
+          sizes="100vw"
+          className="object-contain object-right-bottom"
         />
       </div>
     </section>

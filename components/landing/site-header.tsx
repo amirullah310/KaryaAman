@@ -11,10 +11,12 @@ const NAV_ITEMS = [
 ];
 
 export function SiteHeader() {
-  // Menempel di atas saat di-scroll. Latar sama dengan hero agar menyatu.
+  // Melayang di atas hero (fixed). Latarnya transparan di puncak halaman dan
+  // menjadi solid setelah di-scroll; diatur kelas `header-fill` di globals.css.
   return (
-    <header className="sticky top-0 z-50 bg-hero">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+    <header className="header-fill fixed inset-x-0 top-0 z-50">
+      {/* Padding kiri-kanan sama dengan hero, supaya logo sejajar dengan judul. */}
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-10 xl:px-20">
         <Logo />
         <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
           {NAV_ITEMS.map((item) => (

@@ -182,6 +182,31 @@
   }
 }
 
+/*
+ * Navbar landing: transparan saat halaman di puncak (menyatu dengan hero),
+ * lalu berlatar solid setelah di-scroll 120px agar teks di bawahnya tidak
+ * bertabrakan. Memakai scroll timeline (`scroll()`), jadi tetap tanpa JS.
+ * Browser yang belum mendukung langsung mendapat latar solid.
+ */
+.header-fill {
+  background-color: var(--hero);
+}
+@supports (animation-timeline: scroll()) {
+  .header-fill {
+    animation: header-fill linear both;
+    animation-timeline: scroll();
+    animation-range: 0 120px;
+  }
+}
+@keyframes header-fill {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--hero);
+  }
+}
+
 /* Klik tautan navbar (#alur, #keamanan) menggulir halus. scroll-padding
    memberi jarak setinggi navbar yang menempel di atas. */
 html {
