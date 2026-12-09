@@ -24,7 +24,7 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader title="Profil" description="Data ini dipakai di kontrak dan halaman pembayaran klien." />
-      <div className="max-w-xl rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-8">
+      <div className="max-w-xl rounded-lg bg-surface p-5 ring-1 ring-border sm:p-8">
         <ProfileForm
           defaultValues={{
             fullName: profile?.full_name ?? "",

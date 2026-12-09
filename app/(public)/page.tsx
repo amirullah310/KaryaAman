@@ -380,7 +380,7 @@ function FinalCta() {
             lewat WhatsApp.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
+            <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base">
               <Link href="/daftar">Buat akun gratis</Link>
             </Button>
             <Link href="/masuk" className="font-medium text-white underline decoration-white/40 underline-offset-[6px] hover:decoration-white">

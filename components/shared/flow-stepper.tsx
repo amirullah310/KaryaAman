@@ -1,23 +1,23 @@
-import { Check, CreditCard, Download, FileSignature, Image as ImageIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FLOW_STEPS, getFlowStep, type ProjectStatus } from "@/lib/project-status";
-
-const STEP_ICONS = [FileSignature, ImageIcon, CreditCard, Download];
 
 /**
  * Stepper alur Kontrak → Hasil Karya → Pembayaran → Unduh.
  * Dipakai konsisten di dashboard freelancer dan halaman klien (PRD §9).
+ *
+ * Gaya formulir: kotak bernomor, dicentang teal saat selesai, berbingkai
+ * tinta saat sedang berjalan, dan putus-putus untuk langkah yang belum tiba.
  */
 export function FlowStepper({ status, className }: { status: ProjectStatus; className?: string }) {
   const current = getFlowStep(status);
   const cancelled = current === null;
 
   return (
-    <ol className={cn("grid grid-cols-4 gap-2", cancelled && "opacity-50", className)}>
+    <ol className={cn("grid grid-cols-4", cancelled && "opacity-50", className)}>
       {FLOW_STEPS.map((label, index) => {
         const done = !cancelled && index < current;
         const active = !cancelled && index === current;
-        const Icon = done ? Check : STEP_ICONS[index];
 
         return (
           <li
@@ -29,31 +29,33 @@ export function FlowStepper({ status, className }: { status: ProjectStatus; clas
               {/* Garis penghubung kiri (disembunyikan untuk langkah pertama) */}
               <span
                 className={cn(
-                  "h-0.5 flex-1 rounded-full",
-                  index === 0 ? "invisible" : done || active ? "bg-primary" : "bg-border",
+                  "h-0 flex-1 border-t-2",
+                  index === 0 && "invisible",
+                  done || active ? "border-primary" : "border-dashed border-input",
                 )}
               />
               <span
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full ring-2 transition-colors",
-                  done && "bg-primary text-primary-foreground ring-primary",
-                  active && "bg-surface text-primary ring-primary-light shadow-soft",
-                  !done && !active && "bg-surface text-muted-foreground ring-border",
+                  "flex size-8 shrink-0 items-center justify-center rounded-[4px] text-sm font-bold tabular-nums",
+                  done && "bg-primary text-primary-foreground",
+                  active && "border-2 border-ink bg-surface text-ink",
+                  !done && !active && "border-2 border-dashed border-input bg-surface text-muted-foreground",
                 )}
               >
-                <Icon className="size-4" aria-hidden />
+                {done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : index + 1}
               </span>
               <span
                 className={cn(
-                  "h-0.5 flex-1 rounded-full",
-                  index === FLOW_STEPS.length - 1 ? "invisible" : done ? "bg-primary" : "bg-border",
+                  "h-0 flex-1 border-t-2",
+                  index === FLOW_STEPS.length - 1 && "invisible",
+                  done ? "border-primary" : "border-dashed border-input",
                 )}
               />
             </div>
             <span
               className={cn(
-                "text-[11px] leading-tight font-medium sm:text-xs",
-                active ? "text-ink" : done ? "text-primary" : "text-muted-foreground",
+                "text-[11px] leading-tight sm:text-xs",
+                active ? "font-semibold text-ink" : done ? "font-medium text-primary" : "text-muted-foreground",
               )}
             >
               {label}

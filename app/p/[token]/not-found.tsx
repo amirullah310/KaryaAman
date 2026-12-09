@@ -5,7 +5,7 @@ import { LinkIcon } from "lucide-react";
 export default function ClientLinkNotFound() {
   return (
     <main id="konten" className="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+      <span className="flex size-14 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <LinkIcon className="size-7" aria-hidden />
       </span>
       <h1 className="mt-5 text-xl font-bold text-ink">Link tidak berlaku</h1>

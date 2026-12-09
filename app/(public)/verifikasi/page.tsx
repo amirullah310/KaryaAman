@@ -75,9 +75,9 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verifikas
   return (
     <main id="konten" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-12">
       <Logo className="mb-8 self-center text-lg" />
-      <div className="rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-border sm:p-8">
+      <div className="rounded-lg bg-surface p-6 ring-1 ring-border sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
             <ShieldCheck className="size-5" aria-hidden />
           </span>
           <div>
@@ -111,7 +111,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verifikas
         )}
 
         {valid && results.length === 0 && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl bg-danger/10 p-4 text-sm ring-1 ring-danger/30">
+          <div className="mt-6 flex items-start gap-3 rounded-md bg-danger/10 p-4 text-sm ring-1 ring-danger/30">
             <FileQuestion className="mt-0.5 size-5 shrink-0 text-danger-strong" aria-hidden />
             <p className="text-ink">
               Tidak ada kontrak dengan kode <span className="font-mono font-semibold">{raw}</span>. Dokumen mungkin
@@ -128,7 +128,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verifikas
             <div
               key={r.fingerprint + r.version}
               className={
-                "mt-6 rounded-xl p-4 ring-1 " +
+                "mt-6 rounded-md p-4 ring-1 " +
                 (accepted ? "bg-success/10 ring-success/30" : "bg-warning/10 ring-warning/30")
               }
             >

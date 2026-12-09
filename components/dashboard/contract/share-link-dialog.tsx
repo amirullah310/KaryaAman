@@ -60,9 +60,9 @@ export function ShareLinkDialog({ token, onClose, clientName, clientContact, pro
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-xl bg-muted p-3 font-mono text-xs break-all text-ink select-all">{link}</div>
+        <div className="rounded-md bg-muted p-3 font-mono text-xs break-all text-ink select-all">{link}</div>
 
-        <div className="flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-xs text-warning-strong">
+        <div className="flex items-start gap-2 rounded-md bg-warning/10 p-3 text-xs text-warning-strong">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>
             Link hanya ditampilkan <strong>sekali</strong>. Simpan atau kirim sekarang. Jika hilang, buat link

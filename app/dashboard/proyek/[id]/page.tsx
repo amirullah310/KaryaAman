@@ -128,13 +128,11 @@ export default async function ProjectDetailPage({
     <>
       <div className="mb-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
-            {project.code}
-          </span>
+          <span className="text-sm text-muted-foreground tabular-nums">{project.code}</span>
           <StatusBadge status={project.status} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">{project.title}</h1>
-        <div className="rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-border">
+        <div className="rounded-lg bg-surface p-4 ring-1 ring-border">
           <FlowStepper status={project.status} />
         </div>
       </div>
@@ -154,7 +152,7 @@ export default async function ProjectDetailPage({
 
         <TabsContent value="ringkasan" className="mt-4 flex flex-col gap-4">
           <NextStepCard projectId={project.id} status={project.status} />
-          <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-6">
+          <div className="rounded-lg bg-surface p-5 ring-1 ring-border sm:p-6">
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {details.map((d) => (
                 <div key={d.label}>
@@ -206,7 +204,7 @@ export default async function ProjectDetailPage({
         </TabsContent>
 
         <TabsContent value="aktivitas" className="mt-4">
-          <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-6">
+          <div className="rounded-lg bg-surface p-5 ring-1 ring-border sm:p-6">
             <Timeline events={events ?? []} />
           </div>
         </TabsContent>

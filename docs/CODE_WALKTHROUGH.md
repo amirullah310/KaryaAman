@@ -159,3 +159,11 @@ Format tiap bagian:
 - Nama contoh freelancer: **Amirullah**; klien contoh: Kedai Kopi Senja. Bagian masalah belum memuat angka survei (tidak boleh mengarang angka).
 
 **Pertanyaan juri:** *"Kenapa ada cap LUNAS di landing kalau watermark wajib di server?"* → Kuitansi itu ilustrasi konsep, bukan karya pengguna. Karya pengguna selalu di-watermark server (Fase 3), dan file asli tidak pernah dikirim ke browser sebelum lunas.
+
+### Dashboard dan halaman klien dengan gaya yang sama
+
+- **Daftar proyek** (`app/dashboard/page.tsx`): ringkasan angka berupa `<dl>` bergaris tipis (bukan tiga kartu melayang), dan proyek ditampilkan sebagai baris buku besar (`ProjectRow` di `components/dashboard/project-card.tsx`) yang dipisah garis putus-putus: kode proyek, judul, klien + tenggat, harga, lalu cap status. Kolom grid `minmax(0,1fr)_auto_auto` membuat judul panjang terpotong dan tidak menabrak harga atau cap. Jika belum ada proyek, yang tampil komponen `Empty` dari shadcn.
+- **Stepper alur** (`components/shared/flow-stepper.tsx`): kotak bernomor. Langkah selesai diisi teal bercentang, langkah aktif berbingkai tinta tebal, langkah berikutnya bergaris putus-putus seperti kolom isian yang belum diisi.
+- **Navigasi** (`components/dashboard/nav-links.tsx`): item aktif ditandai garis tinta di kiri, tanpa bayangan atau glow.
+- **Halaman klien** (`app/p/[token]/page.tsx`): kontrak tampil sebagai lembar kertas berlubang (`edge-perforated`). Kotak persetujuan berbingkai tinta tebal karena itu satu-satunya aksi penting di halaman. Setelah klien setuju, muncul cap **DISETUJUI** beserta tanggalnya. Cap ini hanya cerminan `contract.accepted_at` dari server, jadi UI tidak memutuskan apa pun.
+- **Tombol `outline`** sekarang menetapkan `text-foreground` sendiri. Sebelumnya tombol ini mewarisi teks putih di blok gelap sehingga tulisannya hilang di atas latar putih. Di blok tinta gelap dipakai `variant="secondary"`.

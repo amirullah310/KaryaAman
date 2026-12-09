@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight } from "lucide-react";
 import { formatDate, formatRupiah } from "@/lib/format";
 import type { ProjectStatus } from "@/lib/project-status";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -14,33 +13,28 @@ type Props = {
   status: ProjectStatus;
 };
 
-export function ProjectCard(p: Props) {
+/**
+ * Satu baris di "buku proyek": kode dan judul di kiri, nominal rata kanan,
+ * status sebagai cap. Seluruh baris adalah satu tautan agar mudah diklik.
+ */
+export function ProjectRow(p: Props) {
   return (
     <Link
       href={`/dashboard/proyek/${p.id}`}
-      className="group flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-border transition hover:ring-primary-light focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-5"
+      className="grid gap-3 px-5 py-4 transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-8"
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={p.status} />
-          <span className="font-mono text-xs text-muted-foreground">{p.code}</span>
-        </div>
-        <p className="mt-2 truncate font-semibold text-ink">{p.title}</p>
-        <p className="truncate text-sm text-muted-foreground">{p.clientName}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <span className="font-semibold text-ink tabular-nums">{formatRupiah(p.price)}</span>
-          {p.deadline && (
-            <span className="inline-flex items-center gap-1 text-muted-foreground">
-              <CalendarDays className="size-3.5" aria-hidden />
-              {formatDate(p.deadline)}
-            </span>
-          )}
-        </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-xs text-muted-foreground tabular-nums">{p.code}</p>
+        <p className="truncate font-semibold text-ink">{p.title}</p>
+        <p className="truncate text-sm text-muted-foreground">
+          {p.clientName}
+          {p.deadline ? `, tenggat ${formatDate(p.deadline)}` : ""}
+        </p>
       </div>
-      <ChevronRight
-        className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary"
-        aria-hidden
-      />
+      <p className="font-semibold text-ink tabular-nums sm:text-right">{formatRupiah(p.price)}</p>
+      <div className="sm:justify-self-end">
+        <StatusBadge status={p.status} />
+      </div>
     </Link>
   );
 }

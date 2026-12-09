@@ -136,8 +136,8 @@ function ContractSummary({
       <div
         className={
           accepted
-            ? "rounded-2xl bg-success/10 p-4 ring-1 ring-success/30 sm:p-5"
-            : "rounded-2xl bg-warning/10 p-4 ring-1 ring-warning/30 sm:p-5"
+            ? "rounded-lg bg-success/10 p-4 ring-1 ring-success/30 sm:p-5"
+            : "rounded-lg bg-warning/10 p-4 ring-1 ring-warning/30 sm:p-5"
         }
       >
         <div className="flex items-start gap-3">
@@ -198,7 +198,7 @@ function ContractSummary({
         </div>
       </div>
 
-      <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-8">
+      <div className="rounded-lg bg-surface p-5 ring-1 ring-border sm:p-8">
         <ContractArticles articles={articles} heading="Perjanjian Kerja Jasa Kreatif" />
       </div>
     </div>

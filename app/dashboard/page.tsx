@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FolderPlus, Hourglass, Plus, Wallet, Workflow } from "lucide-react";
+import { FolderPlus, Plus } from "lucide-react";
 import { requireFreelancer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRupiah } from "@/lib/format";
 import { ACTIVE_STATUSES } from "@/lib/project-status";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { ProjectCard } from "@/components/dashboard/project-card";
+import { ProjectRow } from "@/components/dashboard/project-card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -31,81 +32,80 @@ export default async function DashboardPage() {
   const awaitingPaymentCount = list.filter((p) => p.status === "awaiting_payment").length;
   const totalReceived = (paidPayments ?? []).reduce((sum, p) => sum + p.amount, 0);
 
+  // Ringkasan dibaca seperti kolom buku kas: label kecil, angka besar.
   const stats = [
-    { label: "Proyek aktif", value: String(activeCount), icon: Workflow, tone: "text-primary bg-primary/10" },
-    {
-      label: "Menunggu bayar",
-      value: String(awaitingPaymentCount),
-      icon: Hourglass,
-      tone: "text-coral-strong bg-coral/10",
-    },
-    {
-      label: "Total diterima",
-      value: formatRupiah(totalReceived),
-      icon: Wallet,
-      tone: "text-success-strong bg-success/10",
-    },
+    { label: "Proyek berjalan", value: String(activeCount) },
+    { label: "Menunggu pembayaran", value: String(awaitingPaymentCount) },
+    { label: "Total diterima", value: formatRupiah(totalReceived) },
   ];
 
   return (
     <>
       <PageHeader
         title="Proyek"
-        description="Pantau kontrak, revisi, dan pembayaran setiap klien."
+        description="Kontrak, revisi, dan pembayaran setiap klien di satu tempat."
         action={
-          list.length > 0 && (
+          list.length > 0 ? (
             <Button asChild variant="cta" className="self-start sm:self-auto">
               <Link href="/dashboard/proyek/baru">
-                <Plus aria-hidden />
+                <Plus data-icon="inline-start" aria-hidden />
                 Proyek baru
               </Link>
             </Button>
-          )
+          ) : null
         }
       />
 
-      <section aria-label="Ringkasan" className="mb-8 grid gap-3 sm:grid-cols-3">
-        {stats.map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className="flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-border">
-            <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-muted-foreground">{label}</p>
-              <p className="truncate text-lg font-bold text-ink tabular-nums">{value}</p>
-            </div>
+      {/* gap-px di atas latar border = garis pemisah 1px antarkolom di semua ukuran layar */}
+      <dl className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-border sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col gap-1 bg-surface px-5 py-4 last:col-span-2 sm:last:col-span-1">
+            <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+            <dd className="truncate text-2xl font-bold tracking-tight text-ink tabular-nums">{stat.value}</dd>
           </div>
         ))}
-      </section>
+      </dl>
 
       {list.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed bg-surface px-6 py-14 text-center">
-          <FolderPlus className="size-10 text-primary" aria-hidden />
-          <p className="mt-4 font-semibold text-ink">Belum ada proyek.</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Buat proyek pertamamu, lalu kirim kontrak ke klien lewat link rahasia.
-          </p>
-          <Button asChild className="mt-6" variant="cta">
-            <Link href="/dashboard/proyek/baru">
-              <Plus aria-hidden />
-              Buat proyek pertama
-            </Link>
-          </Button>
-        </div>
+        <Empty className="rounded-lg border border-dashed border-input bg-surface">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FolderPlus aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada proyek</EmptyTitle>
+            <EmptyDescription>
+              Buat proyek pertamamu, lalu kirim kontraknya ke klien lewat link rahasia.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild variant="cta">
+              <Link href="/dashboard/proyek/baru">
+                <Plus data-icon="inline-start" aria-hidden />
+                Buat proyek pertama
+              </Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
-        <section aria-label="Daftar proyek" className="flex flex-col gap-3">
-          {list.map((p) => (
-            <ProjectCard
-              key={p.id}
-              id={p.id}
-              code={p.code}
-              title={p.title}
-              clientName={p.client_name}
-              price={p.price}
-              deadline={p.deadline}
-              status={p.status}
-            />
-          ))}
+        <section aria-labelledby="daftar-proyek" className="rounded-lg bg-surface ring-1 ring-border">
+          <h2 id="daftar-proyek" className="sr-only">
+            Daftar proyek
+          </h2>
+          <ul className="divide-y divide-dashed divide-input">
+            {list.map((p) => (
+              <li key={p.id}>
+                <ProjectRow
+                  id={p.id}
+                  code={p.code}
+                  title={p.title}
+                  clientName={p.client_name}
+                  price={p.price}
+                  deadline={p.deadline}
+                  status={p.status}
+                />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </>

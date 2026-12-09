@@ -17,7 +17,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/dashb
         title="Proyek baru"
         description="Isi data dasar dulu. Detail kontrak dilengkapi di langkah berikutnya."
       />
-      <div className="max-w-2xl rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-8">
+      <div className="max-w-2xl rounded-lg bg-surface p-5 ring-1 ring-border sm:p-8">
         <ProjectForm mode="create" defaultValues={{ price }} />
       </div>
     </>

@@ -131,7 +131,7 @@ export function ContractEditor({ projectId, projectCode, mode, defaultValues, fr
   return (
     <div className="flex flex-col gap-4">
       {profileIncomplete && (
-        <div className="flex items-start gap-3 rounded-2xl bg-warning/10 p-4 text-sm text-warning-strong ring-1 ring-warning/30">
+        <div className="flex items-start gap-3 rounded-lg bg-warning/10 p-4 text-sm text-warning-strong ring-1 ring-warning/30">
           <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p>
             Nama dan nomor WhatsApp kamu tercantum sebagai Pihak Pertama di kontrak.{" "}
@@ -144,7 +144,7 @@ export function ContractEditor({ projectId, projectCode, mode, defaultValues, fr
       )}
 
       {/* Pengalih tampilan untuk ponsel */}
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 lg:hidden" role="tablist">
+      <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 lg:hidden" role="tablist">
         {(["form", "preview"] as const).map((view) => (
           <button
             key={view}
@@ -168,7 +168,7 @@ export function ContractEditor({ projectId, projectCode, mode, defaultValues, fr
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
           className={cn(
-            "flex flex-col gap-8 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-6",
+            "flex flex-col gap-8 rounded-lg bg-surface p-5 ring-1 ring-border sm:p-6",
             mobileView === "preview" && "hidden lg:flex",
           )}
         >
@@ -389,7 +389,7 @@ export function ContractEditor({ projectId, projectCode, mode, defaultValues, fr
         <aside
           aria-label="Pratinjau kontrak"
           className={cn(
-            "rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-8 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto",
+            "rounded-lg bg-surface p-5 ring-1 ring-border sm:p-8 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto",
             mobileView === "form" && "hidden lg:block",
           )}
         >
