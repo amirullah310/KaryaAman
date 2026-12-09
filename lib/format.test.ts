@@ -15,3 +15,12 @@ describe("formatDate", () => {
     expect(formatDate("2026-08-01")).toBe("1 Agt 2026");
   });
 });
+
+describe("formatDateTime", () => {
+  it("selalu dalam WIB (UTC+7)", async () => {
+    const { formatDateTime } = await import("./format");
+    expect(formatDateTime("2026-12-11T07:30:00Z")).toBe("11 Des 2026, 14.30");
+    // Lewat tengah malam UTC+7 → tanggal ikut berganti
+    expect(formatDateTime("2026-12-11T18:05:00Z")).toBe("12 Des 2026, 01.05");
+  });
+});

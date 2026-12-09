@@ -411,7 +411,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_contract: {
+        Args: {
+          p_contract_id: string
+          p_ip: string
+          p_name: string
+          p_project_id: string
+          p_terms_hash: string
+          p_user_agent: string
+        }
+        Returns: boolean
+      }
       owns_project: { Args: { p_project_id: string }; Returns: boolean }
+      send_contract: {
+        Args: {
+          p_freelancer_id: string
+          p_project_id: string
+          p_terms: Json
+          p_terms_hash: string
+          p_token_hash: string | null
+        }
+        Returns: {
+          contract_id: string
+          contract_version: number
+        }[]
+      }
     }
     Enums: {
       project_status:
