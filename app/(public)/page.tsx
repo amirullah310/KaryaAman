@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { Calculator, FileSignature, FileX, FolderOpen, Images, MessageCircleOff, Repeat2, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +32,10 @@ export default function HomePage() {
       <SiteHeader />
       <main id="konten" className="flex flex-1 flex-col">
         <Hero />
-        <div className="page-gutter flex flex-col gap-3 pt-3 pb-4 sm:gap-4">
+        {/* Setiap bagian selebar layar; isinya memakai page-gutter yang sama dengan
+            navbar, jadi teks di semua bagian segaris dengan logo. Sela abu di
+            antara bagian berasal dari gap + latar halaman. */}
+        <div className="flex flex-col gap-3 py-3 sm:gap-4">
           <Problems />
           <Flow />
           <Stories />
@@ -45,15 +49,16 @@ export default function HomePage() {
   );
 }
 
-// Panel dasar: satu "slide". Kelas `reveal` = animasi masuk/keluar saat
+// Panel dasar: satu bagian selebar layar. Kelas `reveal` = animasi masuk/keluar saat
 // di-scroll (didefinisikan di app/globals.css, murni CSS).
 // `id` (tujuan tautan navbar) sengaja dipasang di pembungkus yang TIDAK
 // dianimasikan: browser menghitung posisi tujuan scroll dari kotak yang
 // sedang tergeser animasi, sehingga panel bisa berhenti di bawah navbar.
-function Panel({ id, className, ...props }: React.ComponentProps<"section">) {
+// `bare`: tanpa padding bawaan, untuk panel yang mengatur padding sendiri.
+function Panel({ id, className, bare = false, ...props }: React.ComponentProps<"section"> & { bare?: boolean }) {
   return (
     <div id={id} className="w-full">
-      <section className={cn("reveal rounded-2xl", className)} {...props} />
+      <section className={cn("reveal", !bare && "page-gutter py-12 sm:py-16 lg:py-20", className)} {...props} />
     </div>
   );
 }
@@ -122,25 +127,29 @@ function Hero() {
 const PROBLEMS = [
   {
     title: "Klien menghilang setelah file dikirim",
+    icon: MessageCircleOff,
     body: "File sudah di tangan klien, chat tidak dibalas lagi. Kerja berhari-hari tidak dibayar.",
   },
   {
     title: "Revisi tanpa ujung",
+    icon: Repeat2,
     body: "“Sedikit lagi ya, kak.” Tarif per jam turun terus karena revisi tidak pernah dibatasi.",
   },
   {
     title: "Tidak ada kesepakatan tertulis",
+    icon: FileX,
     body: "Saat salah paham, tidak ada pegangan soal harga, lingkup, dan tenggat.",
   },
   {
     title: "Bingung menentukan harga",
+    icon: Calculator,
     body: "Takut kemahalan, akhirnya banting harga dan ikut menekan pasar sesama freelancer.",
   },
 ];
 
 function Problems() {
   return (
-    <Panel aria-labelledby="masalah-judul" className="grid gap-10 bg-surface p-6 sm:p-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16 lg:p-14">
+    <Panel aria-labelledby="masalah-judul" className="grid gap-10 bg-surface lg:grid-cols-[1fr_1.3fr] lg:gap-16">
       <div className="flex flex-col gap-5">
         <h2 id="masalah-judul" className="text-4xl leading-[1.02] font-semibold tracking-[-0.045em] text-ink sm:text-5xl">
           Order dari DM tidak dilindungi siapa pun.
@@ -155,6 +164,9 @@ function Problems() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {PROBLEMS.map((problem) => (
           <li key={problem.title} className="flex flex-col gap-2 rounded-xl bg-muted p-5 sm:p-6">
+            <span className="mb-2 inline-flex size-10 items-center justify-center rounded-lg bg-highlight text-ink">
+              <problem.icon className="size-5" aria-hidden />
+            </span>
             <h3 className="text-lg leading-snug font-semibold tracking-[-0.02em] text-ink">{problem.title}</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{problem.body}</p>
           </li>
@@ -174,21 +186,25 @@ function Problems() {
 const FLOW = [
   {
     title: "Kontrak",
+    icon: FileSignature,
     body: "Kamu isi harga, DP, jatah revisi, dan tenggat. Klien membaca lalu menyetujui lewat link rahasia.",
     tone: "plain",
   },
   {
     title: "Hasil karya",
+    icon: Images,
     body: "Klien melihat preview ber-watermark dan bisa minta revisi. Sistem menghitung sisa jatahnya.",
     tone: "plain",
   },
   {
     title: "Pembayaran",
+    icon: Wallet,
     body: "Tagihan dihitung dari kontrak: pelunasan ditambah revisi di luar jatah, bila ada.",
     tone: "highlight",
   },
   {
     title: "Serah terima",
+    icon: FolderOpen,
     body: "Begitu pembayaran terkonfirmasi, tombol unduh file asli terbuka untuk klien.",
     tone: "dark",
   },
@@ -196,7 +212,7 @@ const FLOW = [
 
 function Flow() {
   return (
-    <Panel id="alur" aria-labelledby="alur-judul" className="flex flex-col gap-10 bg-surface p-6 sm:p-10 lg:p-14">
+    <Panel id="alur" aria-labelledby="alur-judul" className="flex flex-col gap-10 bg-surface">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <h2 id="alur-judul" className="text-4xl leading-[1.02] font-semibold tracking-[-0.045em] text-ink sm:text-5xl">
           Satu alur, empat tahap.
@@ -224,9 +240,12 @@ function Flow() {
                 {step.body}
               </p>
             </div>
-            <span className="text-5xl leading-none font-semibold tracking-[-0.06em] tabular-nums sm:text-6xl" aria-hidden>
-              {String(index + 1).padStart(2, "0")}
-            </span>
+            <div className="flex items-end justify-between gap-3" aria-hidden>
+              <span className="text-5xl leading-none font-semibold tracking-[-0.06em] tabular-nums sm:text-6xl">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <step.icon className="size-10 shrink-0" strokeWidth={1.5} />
+            </div>
           </li>
         ))}
       </ol>
@@ -268,7 +287,7 @@ function Stories() {
         <Panel
           key={story.title}
           aria-label={story.title}
-          className="grid items-stretch gap-3 lg:grid-cols-2"
+          className="grid items-stretch gap-8 bg-surface lg:grid-cols-2 lg:gap-16"
         >
           <Image
             src={story.image}
@@ -278,7 +297,7 @@ function Stories() {
             // Panel genap: gambar di kanan, supaya tata letak berselang-seling.
             className={cn("aspect-[16/10] w-full rounded-2xl object-cover lg:aspect-auto lg:h-full", index % 2 === 1 && "lg:order-2")}
           />
-          <div className="flex flex-col justify-end gap-4 rounded-2xl bg-surface p-6 sm:p-10 lg:min-h-[26rem] lg:p-12">
+          <div className="flex flex-col justify-end gap-4 lg:min-h-[26rem]">
             <h3 className="text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-4xl">
               {story.title}
             </h3>
@@ -329,7 +348,7 @@ const FEATURES = [
 
 function Features() {
   return (
-    <Panel aria-labelledby="fitur-judul" className="flex flex-col gap-10 bg-surface p-6 sm:p-10 lg:p-14">
+    <Panel aria-labelledby="fitur-judul" className="flex flex-col gap-10 bg-surface">
       <h2 id="fitur-judul" className="max-w-2xl text-4xl leading-[1.02] font-semibold tracking-[-0.045em] text-ink sm:text-5xl">
         Yang biasanya diurus lewat chat, kini berjalan sendiri.
       </h2>
@@ -362,7 +381,7 @@ function Verify() {
     <Panel
       id="keamanan"
       aria-labelledby="keamanan-judul"
-      className="relative grid gap-10 overflow-hidden bg-ink p-6 text-white sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14"
+      className="relative grid gap-10 overflow-hidden bg-ink text-white lg:grid-cols-2 lg:gap-16"
     >
       {/* Latar garis ombak: dekoratif, hanya di layar lebar. Di ponsel teks
           menutupi seluruh lebar panel sehingga garisnya mengganggu keterbacaan. */}
@@ -418,7 +437,7 @@ function Verify() {
 
 function FinalCta() {
   return (
-    <Panel aria-labelledby="ajakan-judul" className="relative overflow-hidden bg-surface">
+    <Panel bare aria-labelledby="ajakan-judul" className="relative overflow-hidden bg-surface">
       {/* Gambar mesin cetak sengaja kosong di kiri, tempat teks diletakkan. */}
       <Image
         src={printingDesk}
@@ -427,7 +446,7 @@ function FinalCta() {
         sizes="(min-width: 1280px) 1280px, 100vw"
         className="h-56 w-full object-cover object-right sm:absolute sm:inset-0 sm:h-full"
       />
-      <div className="relative flex flex-col items-start gap-6 p-6 sm:max-w-[55%] sm:p-10 lg:p-14">
+      <div className="page-gutter relative flex flex-col items-start gap-6 py-12 sm:max-w-[60%] sm:py-16 lg:py-20">
         <h2 id="ajakan-judul" className="text-4xl leading-[1.02] font-semibold tracking-[-0.045em] text-ink sm:text-6xl">
           Fokus berkarya. Biar kami yang menjaga bayaranmu.
         </h2>
