@@ -17,7 +17,7 @@ export default function HomePage() {
         baru terbuka setelah klien membayar.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button asChild size="lg" className="bg-coral text-white hover:bg-coral/90">
+        <Button asChild size="lg" variant="cta">
           <Link href="/daftar">Daftar gratis</Link>
         </Button>
         <Button asChild size="lg" variant="outline">
