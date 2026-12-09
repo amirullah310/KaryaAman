@@ -179,6 +179,46 @@ Format tiap bagian:
 2. *"Bagaimana kalau orang mengunggah file berbahaya dengan ekstensi .png?"* — Server membaca byte awal file; jika bukan PNG/JPG/WEBP/PDF asli, file langsung dihapus dan ditolak.
 3. *"Kenapa progres unggah pakai XMLHttpRequest?"* — `fetch` di browser belum menyediakan event progres untuk upload; XHR punya `upload.onprogress`.
 
+## Fase 4 — Sisi klien: preview, revisi, persetujuan hasil
+
+**File:**
+- `lib/revisions.ts` (murni, + unit test) — `describeNextRevision()` (gratis / berbayar / diblokir), `evaluateRevisionRequest()`, `remainingFreeRevisions()`, `findLatestReady()`, skema zod `revisionRequestSchema`
+- `lib/client-access.ts` — `getClientDeliverables()` (kolom aman saja), `getRevisionRequests()`, `getDecidableDeliverable()`
+- `lib/project-status.ts` — `canClientViewDeliverables()`
+- `app/api/client/[token]/deliverables/route.ts` — GET daftar versi (tanpa path bucket)
+- `app/api/client/[token]/deliverables/[id]/preview/route.ts` — GET, redirect ke signed URL `previews` 300 detik
+- `app/api/client/[token]/deliverables/[id]/revision/route.ts` — POST minta revisi
+- `app/api/client/[token]/deliverables/[id]/approve/route.ts` — POST setujui hasil → `awaiting_payment`
+- `components/client/deliverable-step.tsx`, `components/client/review-actions.tsx` — langkah 2 halaman klien
+- `components/shared/revision-counter.tsx` ("Sisa revisi: N dari M"), `components/shared/preview-viewer.tsx`
+- `components/dashboard/deliverables/*` — freelancer melihat catatan revisi + badge "Revisi berbayar"
+
+**Alur:**
+1. Klien membuka `/p/[token]`. Server memuat versi `ready` (tanpa kolom path) dan riwayat revisi. Gambar dimuat dari `/api/client/[token]/deliverables/[id]/preview`, yang mengarahkan ke signed URL bucket `previews`.
+2. Panel kuning "Bagaimana hasilnya?" hanya muncul untuk **versi ready terbaru yang belum diputuskan**.
+3. **Minta revisi:** server mengecek token → status `active` → versi terbaru & belum diputuskan → menghitung jumlah revisi tercatat → `evaluateRevisionRequest()` dengan angka kontrak dari tabel `projects`:
+   - ronde ≤ batas → gratis;
+   - di atas batas dan biaya > 0 → wajib `acceptExtraFee: true` (jika tidak, 422), tercatat `is_extra = true`;
+   - di atas batas dan biaya 0 → 403 "Batas revisi sesuai kontrak sudah habis."
+4. **Setujui hasil:** versi ditandai `approved`, status proyek `active → awaiting_payment`, event `deliverable_approved`.
+5. Freelancer melihat catatan revisi di bawah tiap versi, badge "Revisi berbayar", dan sisa revisi di tab File & Revisi.
+
+**Keputusan desain & alasannya:**
+- **Aturan revisi di fungsi murni + dihitung ulang di server.** Angka yang dikirim browser tidak dipakai sama sekali (body hanya `notes` dan centang biaya). Memanggil API langsung dengan curl tetap kena batas yang sama.
+- **Revisi berbayar butuh persetujuan eksplisit.** Server tidak menganggap klien setuju; tanpa centang → ditolak, jadi tagihan tidak bisa bertambah diam-diam.
+- **Hanya versi terbaru yang bisa diputuskan**, supaya klien tidak bisa menyetujui versi lama yang lebih murah/berbeda dan yang dibayar selalu versi terakhir yang ia lihat.
+- **Klaim keputusan dengan update bersyarat** (`client_decision IS NULL`). Dua klik bersamaan → hanya satu update yang mengenai baris, yang lain 409 (diuji). Ditambah `unique(project_id, round)` dan `unique(deliverable_id)` di database sebagai pengaman terakhir. Jika langkah kedua gagal, langkah pertama dikembalikan agar data tidak setengah jadi.
+- **Transisi status bersyarat** (`.eq('status', 'active')`), jadi proyek tidak bisa disetujui dua kali atau melompati status.
+- **Tidak ada path bucket di respons klien.** Query klien tidak memilih `original_path`/`preview_path`; HTML halaman klien diuji tidak memuat string `originals`.
+- **ID karya selalu dicocokkan dengan `project_id` dari token**, sehingga ID karya proyek lain tidak berguna walau diketahui (diuji → 404).
+
+**Uji end-to-end (18 cek):** daftar versi tanpa path; preview → 302 ke `previews`; karya proyek lain lewat token berbeda → 404; token palsu → 404; catatan kosong → 422; revisi ke-1 gratis; revisi kedua di versi yang sama → 409; `max_revisions=1, fee=0`: revisi ke-2 → 403 walau dicentang; setujui versi lama → 409; klik ganda setujui → tepat satu 200; status → `awaiting_payment`; revisi setelah disetujui → 409; `fee>0`: revisi ke-2 tanpa centang → 422, dengan centang → `is_extra`; HTML klien tanpa `originals`.
+
+**Pertanyaan juri yang mungkin + jawaban:**
+1. *"Bagaimana kalau klien memanggil API langsung untuk revisi gratis tanpa batas?"* — Server menghitung jumlah revisi dari database dan memakai batas dari kontrak; body request tidak membawa angka apa pun. Hasilnya 403 atau wajib setuju biaya.
+2. *"Kalau klien klik 'Minta revisi' dua kali cepat-cepat?"* — Update bersyarat `client_decision IS NULL` hanya bisa berhasil sekali; ditambah constraint unique di database.
+3. *"Kenapa tidak memakai fungsi SQL seperti di kontrak?"* — Di sini cukup update bersyarat + constraint unique: setiap langkah dijaga kondisi, dan langkah pertama dibatalkan bila langkah kedua gagal. Tidak perlu migrasi tambahan.
+
 ## Arah visual: monokrom + aksen kuning, dan landing page (`/`)
 
 **Kenapa arah ini:** dipilih user dari referensi gaya editorial "Swiss": judul besar dan rapat, panel membulat hitam/putih/abu, dan **satu** warna aksen kuning `#FFEA00`. Aset tim di `public/aset/` (ilustrasi, ikon, latar, logo "K") dibuat dengan palet yang sama. Arah sebelumnya ("kuitansi & stempel") ditinggalkan, jadi komponen `Receipt`, `Stamp`, dan utilitas `edge-perforated` dihapus.

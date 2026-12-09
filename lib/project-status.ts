@@ -47,3 +47,11 @@ export const ACTIVE_STATUSES: ProjectStatus[] = ["draft", "awaiting_agreement", 
 export function isProjectEditable(status: ProjectStatus): boolean {
   return status === "draft";
 }
+
+/**
+ * Status saat klien boleh melihat preview karya. Sebelum kontrak disetujui
+ * belum ada karya; proyek dibatalkan tidak menampilkan apa pun lagi.
+ */
+export function canClientViewDeliverables(status: ProjectStatus): boolean {
+  return status === "active" || status === "awaiting_payment" || status === "paid" || status === "completed";
+}

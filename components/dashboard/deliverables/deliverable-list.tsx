@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FileText, ImageIcon } from "lucide-react";
+import { Download, ExternalLink, FileText, ImageIcon, MessageSquareText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBytes, formatDateTime } from "@/lib/format";
@@ -7,6 +7,11 @@ import type { Tables } from "@/lib/supabase/database.types";
 export type DeliverableRow = Pick<
   Tables<"deliverables">,
   "id" | "version" | "original_filename" | "mime_type" | "size_bytes" | "status" | "client_decision" | "created_at"
+>;
+
+export type RevisionRow = Pick<
+  Tables<"revision_requests">,
+  "deliverable_id" | "round" | "notes" | "is_extra" | "created_at"
 >;
 
 // Label status teknis unggahan, dalam bahasa pengguna.
@@ -21,13 +26,17 @@ const STATUS_LABEL: Record<string, string> = {
  * freelancer (/api/deliverables/[id]/preview|download) yang memeriksa sesi
  * dan kepemilikan, lalu mengarahkan ke signed URL berumur pendek.
  */
-export function DeliverableList({ items }: { items: DeliverableRow[] }) {
+export function DeliverableList({ items, revisions }: { items: DeliverableRow[]; revisions: RevisionRow[] }) {
+  // Satu versi paling banyak punya satu permintaan revisi (unique deliverable_id).
+  const revisionOf = new Map(revisions.map((r) => [r.deliverable_id, r]));
+
   return (
     <ul className="flex flex-col gap-3">
       {items.map((item, index) => {
         const ready = item.status === "ready";
         const isPdf = item.mime_type === "application/pdf";
         const previewHref = `/api/deliverables/${item.id}/preview`;
+        const revision = revisionOf.get(item.id);
 
         return (
           <li
@@ -71,11 +80,28 @@ export function DeliverableList({ items }: { items: DeliverableRow[] }) {
                     Revisi diminta
                   </Badge>
                 )}
+                {revision?.is_extra && (
+                  <Badge variant="status" tone="solid">
+                    Revisi berbayar
+                  </Badge>
+                )}
               </div>
               <p className="truncate text-sm text-ink">{item.original_filename}</p>
               <p className="text-xs text-muted-foreground">
                 {formatBytes(item.size_bytes)}, diunggah {formatDateTime(item.created_at)} WIB
               </p>
+              {/* Catatan revisi dari klien untuk versi ini. */}
+              {revision && (
+                <div className="mt-1 flex gap-2 rounded-md bg-muted p-3 text-sm">
+                  <MessageSquareText className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">
+                      Revisi ke-{revision.round} dari klien, {formatDateTime(revision.created_at)} WIB
+                    </p>
+                    <p className="mt-0.5 whitespace-pre-line break-words text-muted-foreground">{revision.notes}</p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {ready && (

@@ -40,7 +40,8 @@ export default async function ProjectDetailPage({
 
   // Semua query lewat client sesi (RLS: hanya baris milik freelancer ini).
   const supabase = await createClient();
-  const [{ data: events }, { data: contractRow }, { data: profile }, { data: deliverables }] = await Promise.all([
+  const [{ data: events }, { data: contractRow }, { data: profile }, { data: deliverables }, { data: revisions }] =
+    await Promise.all([
     supabase
       .from("project_events")
       .select("id, actor, type, created_at")
@@ -58,6 +59,11 @@ export default async function ProjectDetailPage({
       .select("id, version, original_filename, mime_type, size_bytes, status, client_decision, created_at")
       .eq("project_id", project.id)
       .order("version", { ascending: false }),
+    supabase
+      .from("revision_requests")
+      .select("deliverable_id, round, notes, is_extra, created_at")
+      .eq("project_id", project.id)
+      .order("round", { ascending: true }),
   ]);
 
   // Snapshot dari database divalidasi lagi sebelum ditampilkan; data rusak
@@ -195,7 +201,14 @@ export default async function ProjectDetailPage({
         </TabsContent>
 
         <TabsContent value="file" className="mt-4">
-          <FilesTab projectId={project.id} status={project.status} items={deliverables ?? []} />
+          <FilesTab
+            projectId={project.id}
+            status={project.status}
+            items={deliverables ?? []}
+            revisions={revisions ?? []}
+            maxRevisions={project.max_revisions}
+            extraRevisionFee={project.extra_revision_fee}
+          />
         </TabsContent>
 
         <TabsContent value="pembayaran" className="mt-4">

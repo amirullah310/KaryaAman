@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, Download, Hammer, Lock, MessageCircle } from "lucide-react";
+import { Check, Download, History, Lock, MessageCircle, Signature } from "lucide-react";
 import {
   getCurrentContract,
+  getClientDeliverables,
   getFreelancerPublicProfile,
+  getRevisionRequests,
   resolveClientToken,
 } from "@/lib/client-access";
+import { canClientViewDeliverables } from "@/lib/project-status";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ContractTermsSchema } from "@/lib/contract/schema";
 import { buildContractArticles } from "@/lib/contract/articles";
@@ -14,13 +17,13 @@ import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { formatWhatsappLocal } from "@/lib/phone";
 import { logEvent } from "@/lib/events";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Logo } from "@/components/shared/logo";
 import { FlowStepper } from "@/components/shared/flow-stepper";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Timeline } from "@/components/shared/timeline";
 import { ContractArticles } from "@/components/shared/contract-articles";
 import { AcceptContractForm } from "@/components/client/accept-contract-form";
+import { DeliverableStep } from "@/components/client/deliverable-step";
 
 /**
  * Halaman klien (tanpa login). URL berisi token rahasia, jadi:
@@ -46,7 +49,9 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
   if (!project) notFound();
 
   const admin = createAdminClient();
-  const [contract, freelancer, { data: events }] = await Promise.all([
+  // Karya & revisi hanya dimuat setelah kontrak disetujui.
+  const showDeliverables = canClientViewDeliverables(project.status);
+  const [contract, freelancer, { data: events }, deliverables, revisions] = await Promise.all([
     getCurrentContract(project.id),
     getFreelancerPublicProfile(project.freelancer_id),
     admin
@@ -54,6 +59,8 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
       .select("id, actor, type, created_at")
       .eq("project_id", project.id)
       .order("created_at", { ascending: false }),
+    showDeliverables ? getClientDeliverables(project.id) : Promise.resolve([]),
+    showDeliverables ? getRevisionRequests(project.id) : Promise.resolve([]),
   ]);
 
   const parsedTerms = contract ? ContractTermsSchema.safeParse(contract.terms) : null;
@@ -183,7 +190,10 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
 
             {/* Satu-satunya panel kuning di halaman: aksi yang ditunggu dari klien. */}
             <section className="rounded-2xl bg-highlight p-5 text-ink sm:p-6">
-              <h2 className="mb-4 text-lg font-bold">Persetujuan</h2>
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
+                <Signature className="size-5" aria-hidden />
+                Persetujuan
+              </h2>
               <AcceptContractForm
                 token={token}
                 contractId={contract.id}
@@ -217,19 +227,17 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
           </section>
         )}
 
-        {/* Langkah 2: menunggu karya (fitur unggah & preview di Fase 3–4) */}
-        {project.status === "active" && (
-          <Empty className="rounded-xl bg-surface ring-1 ring-border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Hammer aria-hidden />
-              </EmptyMedia>
-              <EmptyTitle>{freelancerName} sedang mengerjakan proyekmu</EmptyTitle>
-              <EmptyDescription>
-                Preview hasil karya akan muncul di halaman ini. Simpan link ini untuk membukanya kembali.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+        {/* Langkah 2: preview hasil karya + keputusan klien */}
+        {showDeliverables && (
+          <DeliverableStep
+            token={token}
+            status={project.status}
+            freelancerName={freelancerName}
+            deliverables={deliverables}
+            revisions={revisions}
+            maxRevisions={project.max_revisions}
+            extraRevisionFee={project.extra_revision_fee}
+          />
         )}
 
         {project.status === "cancelled" && (
@@ -239,7 +247,10 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
         )}
 
         <section className="rounded-lg bg-surface p-5 ring-1 ring-border sm:p-6">
-          <h2 className="mb-4 font-bold text-ink">Riwayat proyek</h2>
+          <h2 className="mb-4 flex items-center gap-2 font-bold text-ink">
+            <History className="size-5" aria-hidden />
+            Riwayat proyek
+          </h2>
           <Timeline events={visibleEvents} />
         </section>
       </main>

@@ -61,13 +61,13 @@ Referensi: `docs/PRD.md`, `AGENTS.md`, `.agents/rules/`.
 **Kriteria selesai:** unggah JPG/PNG/PDF → preview ber-watermark terlihat di production; file `.exe` yang diganti nama ditolak.
 
 ## Fase 4 — Sisi klien: preview, revisi, persetujuan (14 Des)
-- [ ] `GET /api/client/[token]/deliverables` (daftar versi, tanpa path original)
-- [ ] `GET /api/client/[token]/deliverables/[id]/preview`
-- [ ] Langkah 2 halaman klien: viewer preview (gambar / PDF), `RevisionCounter`
-- [ ] `POST /api/client/[token]/deliverables/[id]/revision`: aturan F5 (round, is_extra, blokir) + event
-- [ ] `POST /api/client/[token]/deliverables/[id]/approve` → `awaiting_payment` + event
-- [ ] Freelancer melihat catatan revisi dan badge "Revisi berbayar"
-- [ ] `lib/revisions.ts` (`evaluateRevisionRequest`) + unit test semua cabang
+- [x] `GET /api/client/[token]/deliverables` (daftar versi, tanpa path original)
+- [x] `GET /api/client/[token]/deliverables/[id]/preview`
+- [x] Langkah 2 halaman klien: viewer preview (gambar / PDF), `RevisionCounter`
+- [x] `POST /api/client/[token]/deliverables/[id]/revision`: aturan F5 (round, is_extra, blokir) + event
+- [x] `POST /api/client/[token]/deliverables/[id]/approve` → `awaiting_payment` + event
+- [x] Freelancer melihat catatan revisi dan badge "Revisi berbayar"
+- [x] `lib/revisions.ts` (`evaluateRevisionRequest`) + unit test semua cabang
 
 **Kriteria selesai:** dengan `max_revisions=1, fee=0`: revisi ke-2 ditolak server; dengan `fee>0`: revisi ke-2 tercatat `is_extra` dan menambah tagihan.
 
