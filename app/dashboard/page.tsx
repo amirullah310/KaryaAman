@@ -1,53 +1,113 @@
 import type { Metadata } from "next";
-import { FolderPlus, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/shared/logo";
+import Link from "next/link";
+import { FolderPlus, Hourglass, Plus, Wallet, Workflow } from "lucide-react";
 import { requireFreelancer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/app/(public)/auth-actions";
+import { formatRupiah } from "@/lib/format";
+import { ACTIVE_STATUSES } from "@/lib/project-status";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/dashboard/page-header";
+import { ProjectCard } from "@/components/dashboard/project-card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-// Dashboard sementara (Fase 0). Layout lengkap + daftar proyek dikerjakan di Fase 1.
 export default async function DashboardPage() {
   const user = await requireFreelancer();
   const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
 
-  const name = profile?.full_name || user.email;
+  // Kedua query lewat client sesi → RLS hanya mengembalikan data milik user ini.
+  // Filter freelancer_id ditambahkan juga sebagai lapisan kedua.
+  const [{ data: projects }, { data: paidPayments }] = await Promise.all([
+    supabase
+      .from("projects")
+      .select("id, code, title, client_name, price, deadline, status")
+      .eq("freelancer_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase.from("payments").select("amount").eq("status", "paid"),
+  ]);
+
+  const list = projects ?? [];
+  const activeCount = list.filter((p) => ACTIVE_STATUSES.includes(p.status)).length;
+  const awaitingPaymentCount = list.filter((p) => p.status === "awaiting_payment").length;
+  const totalReceived = (paidPayments ?? []).reduce((sum, p) => sum + p.amount, 0);
+
+  const stats = [
+    { label: "Proyek aktif", value: String(activeCount), icon: Workflow, tone: "text-primary bg-primary/10" },
+    {
+      label: "Menunggu bayar",
+      value: String(awaitingPaymentCount),
+      icon: Hourglass,
+      tone: "text-coral-strong bg-coral/10",
+    },
+    {
+      label: "Total diterima",
+      value: formatRupiah(totalReceived),
+      icon: Wallet,
+      tone: "text-success-strong bg-success/10",
+    },
+  ];
 
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between border-b bg-surface px-4 py-3 sm:px-8">
-        <Logo />
-        <form action={signOut}>
-          <Button type="submit" variant="ghost" size="sm">
-            <LogOut aria-hidden />
-            Keluar
-          </Button>
-        </form>
-      </header>
+    <>
+      <PageHeader
+        title="Proyek"
+        description="Pantau kontrak, revisi, dan pembayaran setiap klien."
+        action={
+          list.length > 0 && (
+            <Button asChild variant="cta" className="self-start sm:self-auto">
+              <Link href="/dashboard/proyek/baru">
+                <Plus aria-hidden />
+                Proyek baru
+              </Link>
+            </Button>
+          )
+        }
+      />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8">
-        <h1 className="text-2xl font-bold text-ink">Halo, {name}</h1>
-        <p className="mt-1 text-muted-foreground">Ini ruang kerja proyekmu.</p>
+      <section aria-label="Ringkasan" className="mb-8 grid gap-3 sm:grid-cols-3">
+        {stats.map(({ label, value, icon: Icon, tone }) => (
+          <div key={label} className="flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-border">
+            <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-muted-foreground">{label}</p>
+              <p className="truncate text-lg font-bold text-ink tabular-nums">{value}</p>
+            </div>
+          </div>
+        ))}
+      </section>
 
-        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed bg-surface px-6 py-14 text-center">
+      {list.length === 0 ? (
+        <div className="flex flex-col items-center rounded-2xl border border-dashed bg-surface px-6 py-14 text-center">
           <FolderPlus className="size-10 text-primary" aria-hidden />
           <p className="mt-4 font-semibold text-ink">Belum ada proyek.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Buat proyek pertamamu untuk mulai mengirim kontrak ke klien.
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            Buat proyek pertamamu, lalu kirim kontrak ke klien lewat link rahasia.
           </p>
-          {/* Diaktifkan di Fase 1 saat form proyek sudah ada. */}
-          <Button className="mt-6" variant="cta" disabled>
-            Buat proyek
+          <Button asChild className="mt-6" variant="cta">
+            <Link href="/dashboard/proyek/baru">
+              <Plus aria-hidden />
+              Buat proyek pertama
+            </Link>
           </Button>
         </div>
-      </main>
-    </div>
+      ) : (
+        <section aria-label="Daftar proyek" className="flex flex-col gap-3">
+          {list.map((p) => (
+            <ProjectCard
+              key={p.id}
+              id={p.id}
+              code={p.code}
+              title={p.title}
+              clientName={p.client_name}
+              price={p.price}
+              deadline={p.deadline}
+              status={p.status}
+            />
+          ))}
+        </section>
+      )}
+    </>
   );
 }
