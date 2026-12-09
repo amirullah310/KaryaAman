@@ -1,8 +1,23 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+
+/**
+ * Mengambil user tervalidasi untuk request ini.
+ * `cache()` dari React membuat pemanggilan berulang dalam SATU request
+ * (layout + halaman) hanya memanggil Supabase Auth sekali. Cache ini tidak
+ * dibagi antar-request/antar-user.
+ */
+const getCurrentUser = cache(async (): Promise<User | null> => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user;
+});
 
 /**
  * Mengambil user yang sedang login, atau mengarahkan ke /masuk.
@@ -12,11 +27,7 @@ import type { Tables } from "@/lib/supabase/database.types";
  * Supabase Auth. Untuk keputusan otorisasi kita butuh yang tervalidasi.
  */
 export async function requireFreelancer(): Promise<User> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/masuk");
   return user;
 }
@@ -26,11 +37,7 @@ export async function requireFreelancer(): Promise<User> {
  * handler bisa membalas 401 JSON.
  */
 export async function getFreelancerOrNull(): Promise<User | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
+  return getCurrentUser();
 }
 
 /**

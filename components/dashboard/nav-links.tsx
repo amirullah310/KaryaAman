@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { FolderPlus, LayoutGrid, UserRound, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  isActive: (pathname: string) => boolean;
+};
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    href: "/dashboard",
+    label: "Proyek",
+    icon: LayoutGrid,
+    // Aktif di daftar proyek dan halaman detail proyek, tapi bukan di "Proyek baru".
+    isActive: (p) =>
+      p === "/dashboard" || (p.startsWith("/dashboard/proyek/") && p !== "/dashboard/proyek/baru"),
+  },
+  {
+    href: "/dashboard/proyek/baru",
+    label: "Proyek baru",
+    icon: FolderPlus,
+    isActive: (p) => p === "/dashboard/proyek/baru",
+  },
+  {
+    href: "/dashboard/profil",
+    label: "Profil",
+    icon: UserRound,
+    isActive: (p) => p.startsWith("/dashboard/profil"),
+  },
+];
+
+/** Navigasi samping untuk layar lebar (md ke atas). */
+export function SidebarNav() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Navigasi utama" className="flex flex-col gap-1">
+      {NAV_ITEMS.map(({ href, label, icon: Icon, isActive }) => {
+        const active = isActive(pathname);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+              active
+                ? "bg-primary text-primary-foreground shadow-soft"
+                : "text-muted-foreground hover:bg-accent hover:text-ink",
+            )}
+          >
+            <Icon className="size-[18px]" aria-hidden />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Navigasi bawah untuk ponsel: ikon besar yang mudah dijangkau jempol. */
+export function BottomNav() {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label="Navigasi utama"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+    >
+      {NAV_ITEMS.map(({ href, label, icon: Icon, isActive }) => {
+        const active = isActive(pathname);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium",
+              active ? "text-primary" : "text-muted-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                active && "bg-primary/10",
+              )}
+            >
+              <Icon className="size-5" aria-hidden />
+            </span>
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
