@@ -34,7 +34,7 @@ function makeTerms(overrides: Partial<ContractFormInput> = {}) {
   return buildContractTerms({
     form,
     projectCode: "KA-7F3K2",
-    freelancer: { name: "Raka", profession: "Desainer logo", contact: "WhatsApp 081234567890" },
+    freelancer: { name: "Amirullah", profession: "Desainer logo", contact: "WhatsApp 081234567890" },
   });
 }
 

@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         </header>
 
         {/* pb-24 di ponsel memberi ruang untuk navigasi bawah yang fixed */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 sm:px-8 md:pb-10">
+        <main id="konten" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 sm:px-8 md:pb-10">
           {children}
         </main>
       </div>

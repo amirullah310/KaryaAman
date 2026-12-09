@@ -73,7 +73,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verifikas
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-12">
+    <main id="konten" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-12">
       <Logo className="mb-8 self-center text-lg" />
       <div className="rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-border sm:p-8">
         <div className="flex items-center gap-3">

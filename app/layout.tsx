@@ -23,6 +23,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        {/* Skip link (WCAG 2.4.1): pengguna keyboard bisa melompati navigasi.
+            Tersembunyi sampai difokus dengan Tab. */}
+        <a
+          href="#konten"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Langsung ke konten
+        </a>
         {children}
         <Toaster position="top-center" richColors />
       </body>

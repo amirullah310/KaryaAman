@@ -145,17 +145,17 @@ Format tiap bagian:
 3. *"Kenapa memakai fungsi database, bukan dua query dari Next.js?"* — Agar atomik: kontrak dan status proyek berubah bersamaan atau tidak sama sekali, dan `for update` mencegah balapan (klik ganda/dua tab).
 4. *"Apakah kontrak ini sah secara hukum?"* — Ini draf perjanjian sederhana dengan jejak persetujuan elektronik, bukan tanda tangan elektronik tersertifikasi; disclaimer tercetak di setiap halaman PDF.
 
-## Landing page (`/`) dan arah visual — dikerjakan lebih awal dari Fase 7
+## Arah visual "kuitansi & stempel" dan landing page (`/`)
 
-**Arah visual "clean":** latar netral (`--page` #F4F4F1), kartu putih dengan border tipis tanpa bayangan besar, tombol pill hitam tinta (`variant="default"`), warna merek teal hanya untuk aksi terpenting (`variant="cta"`) dan aksen kecil. Sengaja dihindari: blob blur, glow, badge bertitik, label huruf kapital di atas judul, animasi melayang, dan penomoran pada konten yang bukan urutan. Nomor 01–04 hanya dipakai di "Cara kerja" karena memang langkah berurutan. Logo sementara berupa wordmark teks (`components/shared/logo.tsx`) sampai logo final dibuat.
+**Kenapa arah ini:** KaryaAman mengurus dokumen kerja (kontrak, tagihan, bukti lunas), jadi bahasa visualnya dipinjam dari dokumen Indonesia: kertas kuitansi, garis isian putus-putus, tepi sobekan berlubang, dan **cap stempel**. Arah ini dipilih bersama user setelah membandingkan tiga opsi, mengikuti skill `.agents/skills/frontend-design` (rencana desain berangkat dari dunia produknya sendiri, bukan pola SaaS umum).
 
-- `app/(public)/page.tsx`: Server Component statis (○ di output build), tanpa JavaScript klien. Urutan: hero → masalah → cara kerja (4 kartu bernomor, langkah terakhir disorot) → cerita tiga babak bergambar → fitur → keamanan + form cek kontrak → ajakan akhir.
-- `components/landing/showcase.tsx`: panel hero dengan ilustrasi `desainer-di-studio` dan tiga kartu catatan statis (ikon dari `public/aset/ikon`). Di layar kecil kartu turun ke bawah gambar.
-- `components/landing/arrow-pill.tsx`: tombol ajakan utama (pill + panah dalam lingkaran), dipakai hemat.
-- `components/landing/watermark-artwork.tsx`: contoh karya ber-watermark yang digambar dengan SVG + CSS, hanya untuk menjelaskan konsep.
-- `components/auth/auth-shell.tsx`: halaman masuk/daftar terbelah, form di kiri dan ilustrasi `kesepakatan-kontrak` di kanan (disembunyikan di ponsel).
-- **Aset visual tim** ada di `public/aset/` (galeri: `docs/GALERI_ASET.html`): ilustrasi `.webp`, pola latar SVG, ikon (turunan Lucide, lisensi ISC). Gambar di-import statis sehingga `next/image` tahu ukurannya saat build (tanpa layout shift), membuat placeholder blur, dan menyajikan ukuran sesuai layar. Gambar hero memakai `preload` (pengganti `priority` di Next 16).
-- Form "Cek keaslian kontrak" adalah `<form method="get" action="/verifikasi">` biasa sehingga berfungsi tanpa JS.
-- Bagian masalah sengaja belum memuat angka: data survei ditambahkan setelah survei selesai (tidak boleh mengarang angka).
+- **Token** (`app/globals.css`): latar `#EEF1EE` (kertas karbon, abu kehijauan dingin, sengaja bukan krem), tinta `ink`, teal sebagai tinta bantalan cap, koral khusus untuk cap. Sudut kecil (`--radius: 0.5rem`) seperti kertas. Font tetap Plus Jakarta Sans, karya foundry Indonesia Tokotype.
+- **Satu momen berani:** `components/landing/receipt.tsx`, kuitansi berisi "Sudah terima dari / Uang sejumlah (terbilang) / Untuk pembayaran", kotak nominal berarsir, dan cap **LUNAS** yang dicapkan sekali (`--animate-stamp`).
+- **Cap stempel:** `components/shared/stamp.tsx` (cap dekoratif besar) dan `Badge variant="stamp"` dengan `tone` (cap kecil untuk status proyek, dipakai `StatusBadge`). Warna lewat compound variant cva, bukan className warna (aturan skill shadcn). Huruf kapital hanya dipakai di cap karena cap asli memang begitu.
+- **Tepi berlubang:** utilitas `edge-perforated` (mask radial-gradient) di kuitansi dan lembar "Pasal".
+- **Landing** (`app/(public)/page.tsx`): Server Component statis tanpa JS klien. Hero + kuitansi → masalah → alur "satu alur, empat cap" (urutan nyata, jadi bernomor) → tiga cerita bergambar → fitur ditulis sebagai *Pasal 1–6* di selembar dokumen → keamanan + form cek kontrak (GET biasa, jalan tanpa JS) → ajakan akhir.
+- **Aksesibilitas** (skill `accessibility`): skip link "Langsung ke konten" di `app/layout.tsx` dengan target `id="konten"` di setiap `<main>`; animasi dimatikan total untuk `prefers-reduced-motion`; fokus memakai ring teal; teks cap memakai varian `-strong` agar kontras AA.
+- **Aset tim** di `public/aset/` (galeri `docs/GALERI_ASET.html`). Gambar di-import statis sehingga `next/image` tahu ukurannya (tanpa layout shift) dan membuat placeholder blur.
+- Nama contoh freelancer: **Amirullah**; klien contoh: Kedai Kopi Senja. Bagian masalah belum memuat angka survei (tidak boleh mengarang angka).
 
-**Pertanyaan juri:** *"Kenapa ilustrasi watermark di landing pakai CSS, padahal aturannya watermark wajib di server?"* → Itu hanya gambar penjelas konsep, bukan karya pengguna. Karya asli pengguna selalu di-watermark oleh server (Fase 3), dan file asli tidak pernah dikirim ke browser.
+**Pertanyaan juri:** *"Kenapa ada cap LUNAS di landing kalau watermark wajib di server?"* → Kuitansi itu ilustrasi konsep, bukan karya pengguna. Karya pengguna selalu di-watermark server (Fase 3), dan file asli tidak pernah dikirim ke browser sebelum lunas.

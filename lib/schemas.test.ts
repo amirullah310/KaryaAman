@@ -38,7 +38,7 @@ describe("projectSchema", () => {
 
 describe("profileSchema", () => {
   const base = {
-    fullName: "Raka",
+    fullName: "Amirullah",
     profession: "",
     whatsapp: "0812 3456 7890",
     bankName: "",
@@ -59,7 +59,7 @@ describe("profileSchema", () => {
         ...base,
         bankName: "BCA",
         bankAccountNumber: "1234 5678 90",
-        bankAccountName: "Raka",
+        bankAccountName: "Amirullah",
       }).success,
     ).toBe(true);
   });

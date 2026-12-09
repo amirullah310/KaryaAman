@@ -5,9 +5,9 @@ const COLUMNS = [
   {
     title: "Produk",
     links: [
-      { href: "#cara-kerja", label: "Cara kerja" },
-      { href: "#fitur", label: "Fitur" },
-      { href: "#keamanan", label: "Keamanan" },
+      { href: "/#alur", label: "Alur kerja" },
+      { href: "/#keamanan", label: "Keamanan" },
+      { href: "/verifikasi", label: "Cek keaslian kontrak" },
     ],
   },
   {
@@ -15,7 +15,6 @@ const COLUMNS = [
     links: [
       { href: "/daftar", label: "Daftar gratis" },
       { href: "/masuk", label: "Masuk" },
-      { href: "/verifikasi", label: "Cek keaslian kontrak" },
     ],
   },
 ];
@@ -39,16 +38,9 @@ export function SiteFooter() {
               <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    {/* Tautan jangkar (#...) cukup <a>; rute aplikasi memakai <Link>. */}
-                    {link.href.startsWith("#") ? (
-                      <a href={link.href} className="hover:text-ink">
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link href={link.href} className="hover:text-ink">
-                        {link.label}
-                      </Link>
-                    )}
+                    <Link href={link.href} className="hover:text-ink">
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>

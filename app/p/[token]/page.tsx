@@ -117,7 +117,7 @@ export default async function ClientProjectPage({ params }: PageProps<"/p/[token
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:py-10">
+      <main id="konten" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:py-10">
         {/* Identitas proyek & freelancer */}
         <section className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-border sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
