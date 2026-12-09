@@ -62,3 +62,39 @@ Format tiap bagian:
 1. *"Kalau seseorang menghapus proxy.ts, apakah dashboard terbuka?"* — Tidak. Setiap halaman dashboard memanggil `requireFreelancer()`, dan query data memakai client sesi yang dibatasi RLS. Proxy hanya lapisan pertama + tempat refresh cookie.
 2. *"Kenapa service role key aman?"* — Tidak berprefix `NEXT_PUBLIC_`, sehingga tidak pernah dibundel ke browser; file pemakainya ber-`import "server-only"`; dan selalu dipakai setelah pengecekan otorisasi di kode.
 3. *"Kenapa validasi zod dua kali?"* — Validasi di browser hanya untuk kenyamanan. Siapa pun bisa memanggil server action langsung tanpa form, jadi yang menentukan adalah validasi di server.
+
+---
+
+## Fase 1 — Proyek, layout dashboard, linimasa
+
+**File:**
+- `app/dashboard/layout.tsx`, `components/dashboard/nav-links.tsx` (sidebar desktop + navigasi bawah ponsel), `user-menu.tsx`, `page-header.tsx`
+- `app/dashboard/page.tsx` — daftar proyek + ringkasan (aktif, menunggu bayar, total diterima)
+- `app/dashboard/proyek/actions.ts` — server action `createProject`, `updateProject`, `deleteProject`
+- `app/dashboard/proyek/baru`, `[id]`, `[id]/ubah`; `components/dashboard/project-form.tsx`, `delete-project-button.tsx`
+- `app/dashboard/profil/*`, `components/dashboard/profile-form.tsx`
+- `components/shared/status-badge.tsx`, `flow-stepper.tsx`, `timeline.tsx`, `rupiah-input.tsx`
+- `lib/project-code.ts`, `lib/project-status.ts`, `lib/events.ts`, `lib/event-labels.ts`, `lib/phone.ts`, `lib/format.ts`, `lib/schemas.ts` (+ unit test masing-masing)
+
+**Alur buat proyek:**
+1. Form (react-hook-form + zod) → server action `createProject`.
+2. Server memvalidasi ulang dengan `projectSchema` (teks "1.500.000" → angka 1500000).
+3. `freelancer_id` diambil dari **sesi**, bukan dari form. Insert lewat client sesi, sehingga RLS juga menolak jika tidak cocok.
+4. Kode `KA-XXXXX` dibuat acak; jika bentrok (unique violation `23505`), coba lagi maksimal 5 kali.
+5. `logEvent('project_created')` ditulis via service role → redirect ke detail proyek.
+
+**Keputusan desain & alasannya:**
+- **Kode proyek** memakai alfabet tanpa 0/O/1/I/L dan `crypto.randomInt` (acak kriptografis, tanpa bias modulo). 31⁵ ≈ 28,6 juta kombinasi.
+- **Ubah/hapus hanya saat `draft`.** Kondisi `.eq('status','draft')` ada *di dalam* query update/delete, bukan dicek terpisah, jadi tidak ada celah waktu antara cek dan aksi. Setelah kontrak dikirim, harga/batas revisi tidak bisa diubah diam-diam.
+- **`project_events` hanya bisa ditulis service role.** RLS hanya mengizinkan baca, sehingga freelancer tidak bisa memalsukan riwayat (mis. menambah "Klien menyetujui kontrak").
+- **`requireFreelancer` di-`cache()`** per request: layout + halaman cukup sekali memanggil Supabase Auth. Halaman tetap memanggilnya sendiri karena layout tidak dirender ulang saat navigasi.
+- **Uang** disimpan sebagai bilangan bulat Rupiah; `RupiahInput` menampilkan "1.500.000" tetapi hanya menyimpan digit.
+- **Nomor WhatsApp** dinormalkan ke `62xxx` (format `wa.me`) di server.
+- **Kontras warna**: teks badge memakai varian `-strong` dari token yang sama agar lolos WCAG AA (≥ 4,5:1).
+
+**Uji yang sudah dijalankan (2 akun, server produksi lokal):** freelancer C membuka detail/ubah proyek milik B → 404; C memanggil server action ubah/hapus proyek B → tidak berubah; proyek non-draf tidak bisa diubah/dihapus; ID ngawur → 404; tanpa login → redirect `/masuk`.
+
+**Pertanyaan juri yang mungkin + jawaban:**
+1. *"Bagaimana kalau freelancer lain menebak URL proyek orang lain?"* — `requireProjectOwner` mengambil proyek dengan client sesi (RLS) **dan** filter `freelancer_id = user.id`. Hasilnya 404, sama dengan proyek yang tidak ada, jadi penyerang bahkan tidak tahu ID itu valid.
+2. *"Bisakah server action dipanggil langsung tanpa UI untuk mengubah harga setelah kontrak dikirim?"* — Tidak. Server action memvalidasi ulang semua input dengan zod dan query update mensyaratkan `status = 'draft'`. Sudah diuji dengan memanggil action langsung.
+3. *"Kenapa kode proyek tidak memakai angka urut saja?"* — Angka urut membocorkan jumlah proyek dan mudah ditebak. Kode acak pendek tetap mudah dibaca di watermark dan order Midtrans.

@@ -20,13 +20,13 @@ Referensi: `docs/PRD.md`, `AGENTS.md`, `.agents/rules/`.
 **Kriteria selesai:** bisa daftar → masuk → melihat dashboard kosong di URL production; `/api/health` 200 dengan secret, 401 tanpa secret.
 
 ## Fase 1 — Proyek & layout (11 Des)
-- [ ] Layout dashboard (sidebar desktop / bottom nav mobile), header, `StatusBadge`, `FlowStepper`
-- [ ] `/dashboard/profil`: nama, profesi, WhatsApp, rekening
-- [ ] `/dashboard/proyek/baru`: form proyek (zod), kode proyek unik
-- [ ] `/dashboard`: daftar proyek + ringkasan (aktif, menunggu bayar, total diterima)
-- [ ] `/dashboard/proyek/[id]`: kerangka tab (Ringkasan, Kontrak, File & Revisi, Pembayaran, Aktivitas)
-- [ ] `lib/events.ts` + tampilan linimasa
-- [ ] Unit test: generator kode proyek
+- [x] Layout dashboard (sidebar desktop / bottom nav mobile), header, `StatusBadge`, `FlowStepper`
+- [x] `/dashboard/profil`: nama, profesi, WhatsApp, rekening
+- [x] `/dashboard/proyek/baru`: form proyek (zod), kode proyek unik
+- [x] `/dashboard`: daftar proyek + ringkasan (aktif, menunggu bayar, total diterima)
+- [x] `/dashboard/proyek/[id]`: kerangka tab (Ringkasan, Kontrak, File & Revisi, Pembayaran, Aktivitas)
+- [x] `lib/events.ts` + tampilan linimasa
+- [x] Unit test: generator kode proyek
 
 **Kriteria selesai:** CRUD proyek jalan; freelancer lain tidak bisa membuka proyek ini (uji dengan 2 akun).
 
