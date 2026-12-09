@@ -1,0 +1,18 @@
+# Memanggil /api/health tiap 2 hari agar proyek Supabase gratis tidak di-pause
+# selama masa penjurian. Isi secret repo: APP_URL (tanpa garis miring di akhir) dan HEALTHCHECK_SECRET.
+name: keepalive
+
+on:
+  schedule:
+    - cron: "17 1 */2 * *"   # 08.17 WIB, tiap 2 hari
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            -H "x-healthcheck-secret: ${{ secrets.HEALTHCHECK_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/health"
