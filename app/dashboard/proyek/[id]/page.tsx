@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CreditCard, Images, Pencil } from "lucide-react";
+import { CreditCard, FileText, History, Images, LayoutList, Pencil } from "lucide-react";
 import { requireProjectOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime, formatRupiah, todayWib } from "@/lib/format";
@@ -16,15 +16,16 @@ import { FlowStepper } from "@/components/shared/flow-stepper";
 import { Timeline } from "@/components/shared/timeline";
 import { DeleteProjectButton } from "@/components/dashboard/delete-project-button";
 import { TabPlaceholder } from "@/components/dashboard/tab-placeholder";
+import { FilesTab } from "@/components/dashboard/deliverables/files-tab";
 
 export const metadata: Metadata = { title: "Detail proyek" };
 
 const TABS = [
-  { value: "ringkasan", label: "Ringkasan" },
-  { value: "kontrak", label: "Kontrak" },
-  { value: "file", label: "File & Revisi" },
-  { value: "pembayaran", label: "Pembayaran" },
-  { value: "aktivitas", label: "Aktivitas" },
+  { value: "ringkasan", label: "Ringkasan", icon: LayoutList },
+  { value: "kontrak", label: "Kontrak", icon: FileText },
+  { value: "file", label: "File & Revisi", icon: Images },
+  { value: "pembayaran", label: "Pembayaran", icon: CreditCard },
+  { value: "aktivitas", label: "Aktivitas", icon: History },
 ] as const;
 
 export default async function ProjectDetailPage({
@@ -39,7 +40,7 @@ export default async function ProjectDetailPage({
 
   // Semua query lewat client sesi (RLS: hanya baris milik freelancer ini).
   const supabase = await createClient();
-  const [{ data: events }, { data: contractRow }, { data: profile }] = await Promise.all([
+  const [{ data: events }, { data: contractRow }, { data: profile }, { data: deliverables }] = await Promise.all([
     supabase
       .from("project_events")
       .select("id, actor, type, created_at")
@@ -52,6 +53,11 @@ export default async function ProjectDetailPage({
       .in("status", ["sent", "accepted"])
       .maybeSingle(),
     supabase.from("profiles").select("full_name, profession, whatsapp").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("deliverables")
+      .select("id, version, original_filename, mime_type, size_bytes, status, client_decision, created_at")
+      .eq("project_id", project.id)
+      .order("version", { ascending: false }),
   ]);
 
   // Snapshot dari database divalidasi lagi sebelum ditampilkan; data rusak
@@ -144,6 +150,7 @@ export default async function ProjectDetailPage({
           <TabsList className="h-10 w-max">
             {TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value} className="px-3">
+                <t.icon className="size-4 shrink-0" aria-hidden />
                 {t.label}
               </TabsTrigger>
             ))}
@@ -188,11 +195,7 @@ export default async function ProjectDetailPage({
         </TabsContent>
 
         <TabsContent value="file" className="mt-4">
-          <TabPlaceholder
-            icon={Images}
-            title="Belum ada karya"
-            description="Setelah klien menyetujui kontrak, unggah karyamu di sini. Klien hanya melihat preview ber-watermark."
-          />
+          <FilesTab projectId={project.id} status={project.status} items={deliverables ?? []} />
         </TabsContent>
 
         <TabsContent value="pembayaran" className="mt-4">

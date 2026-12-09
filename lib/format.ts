@@ -14,6 +14,22 @@ export function formatRupiah(amount: number): string {
 }
 
 /**
+ * Ukuran file untuk ditampilkan: 532 → "532 B", 2_400_000 → "2,3 MB".
+ * Memakai basis 1024 (sama dengan batas 20 MB = 20 × 1024 × 1024 byte).
+ */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB"];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toLocaleString("id-ID", { maximumFractionDigits: 1 })} ${units[unit]}`;
+}
+
+/**
  * Tanggal kalender "2026-12-18" → "18 Des 2026".
  * Kolom `date` tidak punya jam/zona waktu, jadi aman diformat apa adanya.
  */

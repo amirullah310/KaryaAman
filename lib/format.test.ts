@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatRupiah } from "./format";
+import { formatBytes, formatDate, formatRupiah } from "./format";
 
 describe("formatRupiah", () => {
   it("memakai pemisah ribuan titik tanpa desimal", () => {
@@ -22,5 +22,14 @@ describe("formatDateTime", () => {
     expect(formatDateTime("2026-12-11T07:30:00Z")).toBe("11 Des 2026, 14.30");
     // Lewat tengah malam UTC+7 → tanggal ikut berganti
     expect(formatDateTime("2026-12-11T18:05:00Z")).toBe("12 Des 2026, 01.05");
+  });
+});
+
+describe("formatBytes", () => {
+  it("menampilkan byte, KB, dan MB dengan koma desimal Indonesia", () => {
+    expect(formatBytes(532)).toBe("532 B");
+    expect(formatBytes(2048)).toBe("2 KB");
+    expect(formatBytes(2_400_000)).toBe("2,3 MB");
+    expect(formatBytes(20 * 1024 * 1024)).toBe("20 MB");
   });
 });

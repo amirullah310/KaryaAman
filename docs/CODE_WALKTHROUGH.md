@@ -145,6 +145,40 @@ Format tiap bagian:
 3. *"Kenapa memakai fungsi database, bukan dua query dari Next.js?"* — Agar atomik: kontrak dan status proyek berubah bersamaan atau tidak sama sekali, dan `for update` mencegah balapan (klik ganda/dua tab).
 4. *"Apakah kontrak ini sah secara hukum?"* — Ini draf perjanjian sederhana dengan jejak persetujuan elektronik, bukan tanda tangan elektronik tersertifikasi; disclaimer tercetak di setiap halaman PDF.
 
+## Fase 3 — Unggah karya & preview ber-watermark
+
+**File:**
+- `lib/deliverables.ts` (murni, + unit test) — batas 20 MB, daftar tipe (JPG/PNG/WEBP/PDF), skema zod unggahan, `originalPath()`/`previewPath()`, `isDetectedTypeAccepted()`
+- `lib/watermark.ts` — `watermarkImage()` (sharp + SVG), `watermarkPdf()` (pdf-lib), `escapeXml()`; `lib/watermark-label.ts` — teks "PREVIEW • nama klien • kode • tanggal"
+- `assets/fonts/PlusJakartaSans-Bold.ttf` — font watermark dibundel agar hasil sama di laptop dan di Vercel
+- `app/api/deliverables/route.ts` — POST: buat baris `uploading` + signed upload URL
+- `app/api/deliverables/[id]/process/route.ts` — POST: cek magic bytes → buat preview → `ready`
+- `app/api/deliverables/[id]/preview/route.ts` (signed URL 300 detik) dan `/download/route.ts` (file asli, 60 detik), keduanya khusus freelancer pemilik
+- `components/dashboard/deliverables/*` — dropzone (seret & lepas, progres), daftar versi, isi tab File & Revisi
+
+**Alur:**
+1. Browser memeriksa tipe & ukuran dulu, hanya untuk kenyamanan (pesan cepat). Server tetap memeriksa ulang semuanya.
+2. `POST /api/deliverables`: validasi zod → proyek milik freelancer (RLS) → status harus `active` → nomor versi = versi terakhir + 1 → baris `uploading` → `createSignedUploadUrl`.
+3. Browser mengunggah file **langsung ke Supabase Storage** (bucket privat `originals`) lewat URL bertanda tangan itu, memakai `XMLHttpRequest` agar persentase progres bisa ditampilkan (`fetch` belum punya progres unggah).
+4. `POST .../process`: server mengunduh file asli, membaca **magic bytes** (`file-type`), mencocokkannya dengan tipe yang diklaim. Jika tidak cocok (mis. `.exe` diganti nama `.png`) → file asli dihapus, status `failed`, respons 422.
+5. Jika cocok → watermark dibuat **di server**: gambar diperkecil ke maks 1200 px, diberi pola teks diagonal, disimpan sebagai WEBP tanpa metadata; PDF diberi teks di setiap halaman. Hasil disimpan di bucket `previews` → status `ready` → event `deliverable_uploaded`.
+6. Daftar versi menampilkan thumbnail dari `/preview` (redirect ke signed URL), tombol "Lihat preview" dan "Unduh asli".
+
+**Keputusan desain & alasannya:**
+- **Unggah langsung ke Storage, bukan lewat server Next.js.** Batas body Vercel ~4,5 MB; file karya bisa 20 MB. URL bertanda tangan hanya berlaku untuk satu path yang ditentukan server.
+- **Dua langkah (buat baris → proses).** Status `uploading/processing/ready/failed` membuat setiap kegagalan terlihat dan proses tidak bisa dijalankan dua kali (kedua kalinya → 409).
+- **Magic bytes, bukan ekstensi/Content-Type**, karena keduanya bisa dipalsukan pengirim.
+- **Watermark dibakar ke file preview**, bukan ditutupi CSS. Klien tidak pernah menerima file asli, jadi "inspect element" atau screenshot tetap mendapat versi ber-watermark. Gambar juga diperkecil, sehingga preview tidak layak dipakai sebagai file final.
+- **Nama klien di watermark di-escape** sebelum masuk SVG, mencegah teks seperti `<script>` atau `&` merusak/menyusup ke SVG.
+- **Signed URL berumur pendek** (preview 300 detik, asli 60 detik) dan respons redirect diberi `Cache-Control: private, no-store`. Tidak pernah memakai URL publik.
+
+**Uji end-to-end:** PNG → `ready` (WEBP 1200×750, tanpa EXIF); PDF 2 halaman → `ready`; `.exe` berganti nama `.png` → 422 dan file asli terhapus; unggah ke proyek `draft` → 409; proses ulang → 409; preview & unduh asli → 200 lewat signed URL; event tercatat per versi.
+
+**Pertanyaan juri yang mungkin + jawaban:**
+1. *"Bagaimana kalau klien screenshot preview?"* — Yang ia dapat adalah gambar beresolusi rendah dengan watermark berisi namanya sendiri dan kode proyek, jadi tidak layak dipakai dan bisa dilacak sumbernya.
+2. *"Bagaimana kalau orang mengunggah file berbahaya dengan ekstensi .png?"* — Server membaca byte awal file; jika bukan PNG/JPG/WEBP/PDF asli, file langsung dihapus dan ditolak.
+3. *"Kenapa progres unggah pakai XMLHttpRequest?"* — `fetch` di browser belum menyediakan event progres untuk upload; XHR punya `upload.onprogress`.
+
 ## Arah visual: monokrom + aksen kuning, dan landing page (`/`)
 
 **Kenapa arah ini:** dipilih user dari referensi gaya editorial "Swiss": judul besar dan rapat, panel membulat hitam/putih/abu, dan **satu** warna aksen kuning `#FFEA00`. Aset tim di `public/aset/` (ilustrasi, ikon, latar, logo "K") dibuat dengan palet yang sama. Arah sebelumnya ("kuitansi & stempel") ditinggalkan, jadi komponen `Receipt`, `Stamp`, dan utilitas `edge-perforated` dihapus.

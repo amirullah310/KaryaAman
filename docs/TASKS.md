@@ -49,13 +49,13 @@ Referensi: `docs/PRD.md`, `AGENTS.md`, `.agents/rules/`.
 **Kriteria selesai:** dari dashboard kirim link → buka di browser lain (incognito) → setujui → status proyek "Berjalan"; PDF memuat blok persetujuan.
 
 ## Fase 3 — Unggah karya & watermark (13 Des)
-- [ ] Font TTF di `assets/fonts/`
-- [ ] `lib/watermark.ts`: `watermarkImage`, `watermarkPdf`, `escapeXml` (+ unit test escapeXml)
-- [ ] `POST /api/deliverables` (signed upload URL)
-- [ ] Komponen upload (drag & drop, progress, validasi ukuran/tipe di client)
-- [ ] `POST /api/deliverables/[id]/process` (magic bytes + preview)
-- [ ] `GET /api/deliverables/[id]/preview` dan `/download` (freelancer)
-- [ ] Daftar versi di tab File & Revisi
+- [x] Font TTF di `assets/fonts/`
+- [x] `lib/watermark.ts`: `watermarkImage`, `watermarkPdf`, `escapeXml` (+ unit test escapeXml)
+- [x] `POST /api/deliverables` (signed upload URL)
+- [x] Komponen upload (drag & drop, progress, validasi ukuran/tipe di client)
+- [x] `POST /api/deliverables/[id]/process` (magic bytes + preview)
+- [x] `GET /api/deliverables/[id]/preview` dan `/download` (freelancer)
+- [x] Daftar versi di tab File & Revisi
 - [ ] **Deploy dan uji watermark di Vercel**
 
 **Kriteria selesai:** unggah JPG/PNG/PDF → preview ber-watermark terlihat di production; file `.exe` yang diganti nama ditolak.
