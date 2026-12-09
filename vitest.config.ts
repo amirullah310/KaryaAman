@@ -9,6 +9,11 @@ export default defineConfig({
     passWithNoTests: true,
   },
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./", import.meta.url)),
+      // Lihat test/server-only-stub.ts: modul server (mis. lib/watermark.ts)
+      // tetap bisa diuji tanpa melonggarkan penjaga di aplikasi.
+      "server-only": fileURLToPath(new URL("./test/server-only-stub.ts", import.meta.url)),
+    },
   },
 });
