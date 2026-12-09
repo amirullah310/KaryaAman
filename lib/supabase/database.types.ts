@@ -1,8 +1,3 @@
-// Tipe database Supabase.
-// Ditulis sesuai migrasi supabase/migrations/20261210000000_init.sql dengan format
-// yang sama seperti `supabase gen types`. Setelah proyek Supabase ditautkan,
-// timpa file ini dengan: pnpm db:types
-
 export type Json =
   | string
   | number
@@ -15,154 +10,50 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "13.0.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
-      profiles: {
-        Row: {
-          id: string
-          full_name: string
-          profession: string | null
-          whatsapp: string | null
-          bank_name: string | null
-          bank_account_number: string | null
-          bank_account_name: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id: string
-          full_name?: string
-          profession?: string | null
-          whatsapp?: string | null
-          bank_name?: string | null
-          bank_account_number?: string | null
-          bank_account_name?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          full_name?: string
-          profession?: string | null
-          whatsapp?: string | null
-          bank_name?: string | null
-          bank_account_number?: string | null
-          bank_account_name?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-        ]
-      }
-      projects: {
-        Row: {
-          id: string
-          freelancer_id: string
-          code: string
-          title: string
-          client_name: string
-          client_contact: string | null
-          status: Database["public"]["Enums"]["project_status"]
-          price: number
-          deadline: string | null
-          max_revisions: number
-          extra_revision_fee: number
-          client_token_hash: string | null
-          client_token_created_at: string | null
-          paid_at: string | null
-          completed_at: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          freelancer_id: string
-          code: string
-          title: string
-          client_name: string
-          client_contact?: string | null
-          status?: Database["public"]["Enums"]["project_status"]
-          price: number
-          deadline?: string | null
-          max_revisions?: number
-          extra_revision_fee?: number
-          client_token_hash?: string | null
-          client_token_created_at?: string | null
-          paid_at?: string | null
-          completed_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          freelancer_id?: string
-          code?: string
-          title?: string
-          client_name?: string
-          client_contact?: string | null
-          status?: Database["public"]["Enums"]["project_status"]
-          price?: number
-          deadline?: string | null
-          max_revisions?: number
-          extra_revision_fee?: number
-          client_token_hash?: string | null
-          client_token_created_at?: string | null
-          paid_at?: string | null
-          completed_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "projects_freelancer_id_fkey"
-            columns: ["freelancer_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       contracts: {
         Row: {
-          id: string
-          project_id: string
-          version: number
-          terms: Json
-          terms_hash: string
-          status: string
           accepted_at: string | null
-          accepted_name: string | null
           accepted_ip: string | null
+          accepted_name: string | null
           accepted_user_agent: string | null
           created_at: string
+          id: string
+          project_id: string
+          status: string
+          terms: NonNullable<Json>
+          terms_hash: string
+          version: number
         }
+        ComputedFields: never
         Insert: {
+          accepted_at?: string | null
+          accepted_ip?: string | null
+          accepted_name?: string | null
+          accepted_user_agent?: string | null
+          created_at?: string
           id?: string
           project_id: string
-          version?: number
-          terms: Json
-          terms_hash: string
           status?: string
-          accepted_at?: string | null
-          accepted_name?: string | null
-          accepted_ip?: string | null
-          accepted_user_agent?: string | null
-          created_at?: string
+          terms: NonNullable<Json>
+          terms_hash: string
+          version?: number
         }
         Update: {
-          id?: string
-          project_id?: string
-          version?: number
-          terms?: Json
-          terms_hash?: string
-          status?: string
           accepted_at?: string | null
-          accepted_name?: string | null
           accepted_ip?: string | null
+          accepted_name?: string | null
           accepted_user_agent?: string | null
           created_at?: string
+          id?: string
+          project_id?: string
+          status?: string
+          terms?: NonNullable<Json>
+          terms_hash?: string
+          version?: number
         }
         Relationships: [
           {
@@ -176,49 +67,50 @@ export type Database = {
       }
       deliverables: {
         Row: {
+          client_decision: string | null
+          created_at: string
+          decided_at: string | null
           id: string
-          project_id: string
-          version: number
-          title: string | null
+          mime_type: string
+          original_filename: string
           original_path: string
           preview_path: string | null
-          original_filename: string
-          mime_type: string
+          project_id: string
           size_bytes: number
           status: string
-          client_decision: string | null
-          decided_at: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          project_id: string
+          title: string | null
           version: number
-          title?: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_decision?: string | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          mime_type: string
+          original_filename: string
           original_path: string
           preview_path?: string | null
-          original_filename: string
-          mime_type: string
+          project_id: string
           size_bytes: number
           status?: string
-          client_decision?: string | null
-          decided_at?: string | null
-          created_at?: string
+          title?: string | null
+          version: number
         }
         Update: {
+          client_decision?: string | null
+          created_at?: string
+          decided_at?: string | null
           id?: string
-          project_id?: string
-          version?: number
-          title?: string | null
+          mime_type?: string
+          original_filename?: string
           original_path?: string
           preview_path?: string | null
-          original_filename?: string
-          mime_type?: string
+          project_id?: string
           size_bytes?: number
           status?: string
-          client_decision?: string | null
-          decided_at?: string | null
-          created_at?: string
+          title?: string | null
+          version?: number
         }
         Relationships: [
           {
@@ -230,133 +122,51 @@ export type Database = {
           },
         ]
       }
-      revision_requests: {
-        Row: {
-          id: string
-          project_id: string
-          deliverable_id: string
-          round: number
-          notes: string
-          is_extra: boolean
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          project_id: string
-          deliverable_id: string
-          round: number
-          notes: string
-          is_extra?: boolean
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          project_id?: string
-          deliverable_id?: string
-          round?: number
-          notes?: string
-          is_extra?: boolean
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "revision_requests_deliverable_id_fkey"
-            columns: ["deliverable_id"]
-            isOneToOne: true
-            referencedRelation: "deliverables"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "revision_requests_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      revision_annotations: {
-        Row: {
-          id: string
-          revision_request_id: string
-          x_pct: number
-          y_pct: number
-          page: number
-          note: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          revision_request_id: string
-          x_pct: number
-          y_pct: number
-          page?: number
-          note: string
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          revision_request_id?: string
-          x_pct?: number
-          y_pct?: number
-          page?: number
-          note?: string
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "revision_annotations_revision_request_id_fkey"
-            columns: ["revision_request_id"]
-            isOneToOne: false
-            referencedRelation: "revision_requests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       payments: {
         Row: {
-          id: string
-          project_id: string
-          method: string
           amount: number
-          status: string
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          method: string
           midtrans_order_id: string | null
           midtrans_transaction_status: string | null
+          project_id: string
           proof_path: string | null
-          reject_reason: string | null
-          confirmed_at: string | null
           raw_notification: Json | null
-          created_at: string
+          reject_reason: string | null
+          status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          project_id: string
-          method: string
           amount: number
-          status?: string
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          method: string
           midtrans_order_id?: string | null
           midtrans_transaction_status?: string | null
+          project_id: string
           proof_path?: string | null
-          reject_reason?: string | null
-          confirmed_at?: string | null
           raw_notification?: Json | null
-          created_at?: string
+          reject_reason?: string | null
+          status?: string
           updated_at?: string
         }
         Update: {
-          id?: string
-          project_id?: string
-          method?: string
           amount?: number
-          status?: string
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          method?: string
           midtrans_order_id?: string | null
           midtrans_transaction_status?: string | null
+          project_id?: string
           proof_path?: string | null
-          reject_reason?: string | null
-          confirmed_at?: string | null
           raw_notification?: Json | null
-          created_at?: string
+          reject_reason?: string | null
+          status?: string
           updated_at?: string
         }
         Relationships: [
@@ -369,34 +179,226 @@ export type Database = {
           },
         ]
       }
-      project_events: {
+      profiles: {
         Row: {
-          id: number
-          project_id: string
-          actor: string
-          type: string
-          meta: Json
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_name: string | null
           created_at: string
+          full_name: string
+          id: string
+          profession: string | null
+          updated_at: string
+          whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
-          id?: never
-          project_id: string
-          actor: string
-          type: string
-          meta?: Json
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           created_at?: string
+          full_name?: string
+          id: string
+          profession?: string | null
+          updated_at?: string
+          whatsapp?: string | null
         }
         Update: {
-          id?: never
-          project_id?: string
-          actor?: string
-          type?: string
-          meta?: Json
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           created_at?: string
+          full_name?: string
+          id?: string
+          profession?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      project_events: {
+        Row: {
+          actor: string
+          created_at: string
+          id: number
+          meta: NonNullable<Json>
+          project_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          created_at?: string
+          id?: never
+          meta?: NonNullable<Json>
+          project_id: string
+          type: string
+        }
+        Update: {
+          actor?: string
+          created_at?: string
+          id?: never
+          meta?: NonNullable<Json>
+          project_id?: string
+          type?: string
         }
         Relationships: [
           {
             foreignKeyName: "project_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          client_contact: string | null
+          client_name: string
+          client_token_created_at: string | null
+          client_token_hash: string | null
+          code: string
+          completed_at: string | null
+          created_at: string
+          deadline: string | null
+          extra_revision_fee: number
+          freelancer_id: string
+          id: string
+          max_revisions: number
+          paid_at: string | null
+          price: number
+          status: Database["public"]["Enums"]["project_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_contact?: string | null
+          client_name: string
+          client_token_created_at?: string | null
+          client_token_hash?: string | null
+          code: string
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          extra_revision_fee?: number
+          freelancer_id: string
+          id?: string
+          max_revisions?: number
+          paid_at?: string | null
+          price: number
+          status?: Database["public"]["Enums"]["project_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client_contact?: string | null
+          client_name?: string
+          client_token_created_at?: string | null
+          client_token_hash?: string | null
+          code?: string
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          extra_revision_fee?: number
+          freelancer_id?: string
+          id?: string
+          max_revisions?: number
+          paid_at?: string | null
+          price?: number
+          status?: Database["public"]["Enums"]["project_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      revision_annotations: {
+        Row: {
+          created_at: string
+          id: string
+          note: string
+          page: number
+          revision_request_id: string
+          x_pct: number
+          y_pct: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          note: string
+          page?: number
+          revision_request_id: string
+          x_pct: number
+          y_pct: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string
+          page?: number
+          revision_request_id?: string
+          x_pct?: number
+          y_pct?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revision_annotations_revision_request_id_fkey"
+            columns: ["revision_request_id"]
+            isOneToOne: false
+            referencedRelation: "revision_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      revision_requests: {
+        Row: {
+          created_at: string
+          deliverable_id: string
+          id: string
+          is_extra: boolean
+          notes: string
+          project_id: string
+          round: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deliverable_id: string
+          id?: string
+          is_extra?: boolean
+          notes: string
+          project_id: string
+          round: number
+        }
+        Update: {
+          created_at?: string
+          deliverable_id?: string
+          id?: string
+          is_extra?: boolean
+          notes?: string
+          project_id?: string
+          round?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revision_requests_deliverable_id_fkey"
+            columns: ["deliverable_id"]
+            isOneToOne: true
+            referencedRelation: "deliverables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revision_requests_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -427,12 +429,135 @@ export type Database = {
   }
 }
 
-type PublicSchema = Database["public"]
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-export type Tables<T extends keyof PublicSchema["Tables"]> =
-  PublicSchema["Tables"][T]["Row"]
-export type TablesInsert<T extends keyof PublicSchema["Tables"]> =
-  PublicSchema["Tables"][T]["Insert"]
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> =
-  PublicSchema["Tables"][T]["Update"]
-export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      project_status: [
+        "draft",
+        "awaiting_agreement",
+        "active",
+        "awaiting_payment",
+        "paid",
+        "completed",
+        "cancelled",
+      ],
+    },
+  },
+} as const

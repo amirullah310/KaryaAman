@@ -11,7 +11,7 @@ Referensi: `docs/PRD.md`, `AGENTS.md`, `.agents/rules/`.
 - [x] Skrip `typecheck` dan `test` di `package.json`; konfigurasi Vitest
 - [x] Design token + font di `app/globals.css` dan `app/layout.tsx` (lihat rule ui-design)
 - [x] `lib/supabase/server.ts`, `lib/supabase/admin.ts`, `lib/auth.ts`
-- [ ] Terapkan `supabase/migrations/20261210000000_init.sql`; generate `database.types.ts`
+- [x] Terapkan `supabase/migrations/20261210000000_init.sql`; generate `database.types.ts`
 - [x] Halaman `/daftar`, `/masuk`, keluar; proteksi `/dashboard/**` (middleware/proxy sesuai versi Next)
 - [x] `/api/health` (cek header `x-healthcheck-secret`, query ringan ke DB)
 - [x] `next.config`: `outputFileTracingIncludes` untuk `assets/fonts`
