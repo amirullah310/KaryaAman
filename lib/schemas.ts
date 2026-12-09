@@ -138,3 +138,19 @@ export const profileSchema = z
   });
 export type ProfileFormInput = z.input<typeof profileSchema>;
 export type ProfileFormOutput = z.output<typeof profileSchema>;
+
+// ---------- Persetujuan kontrak oleh klien (PRD F3) ----------
+export const acceptContractSchema = z.object({
+  // ID & hash versi yang SEDANG DIBACA klien. Jika freelancer merevisi kontrak
+  // di antara klien membuka halaman dan menekan Setuju, hash tidak cocok →
+  // ditolak, sehingga klien tidak pernah menyetujui isi yang belum ia baca.
+  contractId: z.uuid(),
+  termsHash: z.string().regex(/^[0-9a-f]{64}$/),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Ketik nama lengkap minimal 2 karakter.")
+    .max(120, "Nama maksimal 120 karakter."),
+  agree: z.boolean().refine((v) => v === true, "Centang pernyataan setuju terlebih dahulu."),
+});
+export type AcceptContractInput = z.input<typeof acceptContractSchema>;
