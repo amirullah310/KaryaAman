@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# env (hanya .env.example yang di-commit)
+.env*
+!.env.example
+
+# vercel / supabase lokal
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# misc
+.DS_Store
+*.log
+coverage/
+
+# berkas referensi lokal (tidak ikut repo)
+*.zip
+Rulebook*.pdf
+PRD (*).md
