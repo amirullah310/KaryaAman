@@ -94,6 +94,26 @@
 
   /* Bayangan lembut ber-tint ink, bukan hitam pekat */
   --shadow-soft: 0 1px 2px rgb(11 31 42 / 0.04), 0 4px 16px rgb(11 31 42 / 0.06);
+
+  /* Gerak naik-turun pelan untuk kartu di hero landing (kelas animate-float).
+     Murni CSS, tanpa library animasi. */
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* Hormati pengguna yang meminta gerak dikurangi di pengaturan sistemnya. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float {
+    animation: none;
+  }
 }
 
 @layer base {

@@ -144,3 +144,13 @@ Format tiap bagian:
 2. *"Bagaimana membuktikan klien menyetujui isi tertentu, bukan versi yang diubah belakangan?"* — Persetujuan menyimpan nama, waktu, IP, user agent, dan terikat ke `terms_hash` versi yang dibaca. Setelah disetujui, trigger database menolak perubahan isi. Kode verifikasi di PDF bisa dicek di `/verifikasi`.
 3. *"Kenapa memakai fungsi database, bukan dua query dari Next.js?"* — Agar atomik: kontrak dan status proyek berubah bersamaan atau tidak sama sekali, dan `for update` mencegah balapan (klik ganda/dua tab).
 4. *"Apakah kontrak ini sah secara hukum?"* — Ini draf perjanjian sederhana dengan jejak persetujuan elektronik, bukan tanda tangan elektronik tersertifikasi; disclaimer tercetak di setiap halaman PDF.
+
+## Landing page (`/`) — dikerjakan lebih awal dari Fase 7
+
+- `app/(public)/page.tsx`: Server Component statis (○ di output build), tanpa JavaScript klien. Section: hero → untuk siapa → masalah → cara kerja (4 langkah = alur status proyek) → fitur (bento grid) → keamanan + form cek kontrak → ajakan akhir.
+- `components/landing/hero-visual.tsx`: ilustrasi dibuat sendiri dengan SVG + CSS (logo contoh "Kedai Kopi Senja" + lapisan teks watermark + kartu status melayang). Bukan aset stok/template. Diberi `role="img"` + `aria-label` karena dekoratif.
+- Animasi kartu melayang: `--animate-float` + `@keyframes float` di `app/globals.css`, dimatikan untuk pengguna `prefers-reduced-motion`. Tidak memakai library animasi.
+- Form "Cek keaslian kontrak" adalah `<form method="get" action="/verifikasi">` biasa → berfungsi tanpa JS.
+- Bagian masalah sengaja belum memuat angka: data survei ditambahkan setelah survei selesai (tidak boleh mengarang angka).
+
+**Pertanyaan juri:** *"Kenapa ilustrasi watermark di landing pakai CSS, padahal aturannya watermark wajib di server?"* → Itu hanya gambar penjelas konsep, bukan karya pengguna. Karya asli pengguna selalu di-watermark oleh server (Fase 3), file asli tidak pernah dikirim ke browser.
