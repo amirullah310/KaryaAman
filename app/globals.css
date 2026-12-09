@@ -22,6 +22,12 @@
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
+  /* Versi lebih gelap dari token yang sama, KHUSUS untuk teks kecil di atas
+     latar tint (badge) agar kontras memenuhi WCAG AA (>= 4.5:1). */
+  --coral-strong: #b93a28;
+  --warning-strong: #a35a04;
+  --success-strong: #12803a;
+  --danger-strong: #b91c1c;
 
   /* Variabel semantik yang dipakai komponen shadcn/ui */
   --background: var(--page);
@@ -56,6 +62,10 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-coral-strong: var(--coral-strong);
+  --color-warning-strong: var(--warning-strong);
+  --color-success-strong: var(--success-strong);
+  --color-danger-strong: var(--danger-strong);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
