@@ -98,3 +98,49 @@ Format tiap bagian:
 1. *"Bagaimana kalau freelancer lain menebak URL proyek orang lain?"* — `requireProjectOwner` mengambil proyek dengan client sesi (RLS) **dan** filter `freelancer_id = user.id`. Hasilnya 404, sama dengan proyek yang tidak ada, jadi penyerang bahkan tidak tahu ID itu valid.
 2. *"Bisakah server action dipanggil langsung tanpa UI untuk mengubah harga setelah kontrak dikirim?"* — Tidak. Server action memvalidasi ulang semua input dengan zod dan query update mensyaratkan `status = 'draft'`. Sudah diuji dengan memanggil action langsung.
 3. *"Kenapa kode proyek tidak memakai angka urut saja?"* — Angka urut membocorkan jumlah proyek dan mudah ditebak. Kode acak pendek tetap mudah dibaca di watermark dan order Midtrans.
+
+---
+
+## Fase 2 — Kontrak, link rahasia klien, persetujuan elektronik
+
+**File:**
+- `lib/contract/schema.ts` — `ContractTermsSchema` (snapshot yang disimpan), `contractFormSchema` (form), `buildContractTerms()`, `termsToFormInput()`
+- `lib/contract/hash.ts` — `canonicalJson()` + `hashContractTerms()` (SHA-256); `lib/contract/verification.ts` — kode verifikasi 8 karakter
+- `lib/contract/articles.ts` — teks 9 pasal; **satu sumber** untuk pratinjau, halaman klien, dan PDF
+- `lib/contract/presets.ts` — contoh isi per jenis jasa (logo, ilustrasi, konten sosmed, video, tulisan, foto)
+- `lib/contract/ContractPdf.tsx`, `lib/contract/pdf-response.tsx` — PDF @react-pdf/renderer
+- `lib/client-token.ts` (murni) + `lib/client-access.ts` (`resolveClientToken`, server-only)
+- `supabase/migrations/20261211000000_contract_functions.sql` — fungsi `send_contract`, `accept_contract`
+- `app/dashboard/proyek/contract-actions.ts` — server action `sendContract`, `rotateClientLink`
+- `components/dashboard/contract/*` — editor + pratinjau langsung, ringkasan kontrak, dialog link sekali tampil
+- `app/p/[token]/page.tsx`, `components/client/accept-contract-form.tsx`, `app/api/client/[token]/contract/{pdf,accept}/route.ts`
+- `app/api/contracts/[id]/pdf/route.ts` (freelancer), `app/(public)/verifikasi/page.tsx` (publik)
+
+**Alur:**
+1. Freelancer mengisi form kontrak; pratinjau di sebelahnya dibangun ulang setiap ketikan dari `buildContractArticles()`.
+2. `sendContract` memvalidasi ulang form (zod), mengambil identitas Pihak Pertama dari **profil di server**, menyusun snapshot, memvalidasinya dengan `ContractTermsSchema`, lalu menghitung `terms_hash`.
+3. Token 32 byte dibuat; hanya **hash**-nya yang dikirim ke fungsi SQL `send_contract`, yang dalam satu transaksi: kunci baris proyek → versi lama jadi `superseded` → kontrak baru `sent` → angka harga/revisi di `projects` disalin dari snapshot → status `awaiting_agreement`.
+4. Token mentah dikembalikan sekali ke browser freelancer (dialog Salin / Kirim via WhatsApp), lalu dilupakan.
+5. Klien membuka `/p/[token]` → token di-hash → dicari di `projects.client_token_hash`. Event `contract_viewed` dicatat sekali per versi.
+6. Klien mengetik nama + centang → `POST /api/client/[token]/contract/accept` membawa `contractId` + `termsHash` versi yang ia baca → fungsi SQL `accept_contract` mencocokkan hash, menyimpan nama/IP/UA/waktu, dan status proyek jadi `active` dalam satu transaksi.
+7. Trigger database (`contracts_lock_accepted`) menolak perubahan isi kontrak yang sudah disetujui, bahkan dari service role.
+
+**Keputusan desain & alasannya:**
+- **Snapshot + hash.** Kontrak disimpan sebagai JSON beku. JSON kanonik (kunci diurutkan) memastikan isi yang sama selalu menghasilkan hash yang sama; satu karakter berubah → hash berubah total.
+- **Persetujuan terikat hash.** Jika freelancer merevisi kontrak saat klien sedang membaca, persetujuan klien ditolak (409) dan klien diminta memuat ulang. Klien tidak mungkin menyetujui isi yang belum ia lihat.
+- **Fungsi SQL transaksional + `for update`.** Kontrak dan status proyek tidak pernah tidak sinkron; klik ganda menghasilkan tepat satu persetujuan (diuji: dua request bersamaan → 200 dan 409). Fungsi hanya bisa dieksekusi `service_role` (hak `anon`/`authenticated` dicabut; diuji → error 42501).
+- **Angka di `projects` mengikuti kontrak.** Batas revisi & harga yang nanti dipakai server untuk revisi/tagihan selalu berasal dari kontrak yang dikirim.
+- **Token hanya ditampilkan sekali.** Database menyimpan hash, jadi link tidak bisa "dilihat lagi". Jika hilang/bocor → **Buat link baru** (rotasi): hash diganti, link lama langsung 404.
+- **Header untuk URL bertoken:** `Referrer-Policy: no-referrer` (token tidak ikut terkirim ke situs lain saat klien mengklik link keluar), `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`.
+- **Satu sumber teks pasal** untuk web dan PDF → tidak mungkin terjadi "yang dibaca di web beda dengan PDF".
+- **Waktu selalu WIB** (`Intl.DateTimeFormat` dengan `timeZone: "Asia/Jakarta"`), karena server Vercel berjalan di UTC.
+- **Verifikasi publik** hanya menampilkan nama klien tersamar ("K**** K*** S****").
+- Catatan teknis PDF: `lineHeight` dipasang per teks (bukan di `Page`) karena di `Page` footer `fixed` tidak dirender; pemenggalan kata bahasa Inggris dimatikan.
+
+**Uji end-to-end (47 cek, server produksi lokal):** RPC ditolak untuk user biasa/anon; freelancer lain tidak bisa kirim/rotasi/unduh PDF; revisi → v1 `superseded`, v2 `sent`, harga proyek ikut; setuju versi lama/hash palsu → 409; tanpa centang → 422; token palsu/format rusak → 404; klik ganda → satu menang; trigger menolak perubahan kontrak disetujui; link lama mati setelah rotasi; `/verifikasi` membedakan versi disetujui/digantikan/tidak ada.
+
+**Pertanyaan juri yang mungkin + jawaban:**
+1. *"Bagaimana kalau database bocor, apakah link klien ikut bocor?"* — Tidak. Yang disimpan hanya SHA-256 token. Token 256-bit acak, jadi tidak bisa ditebak atau dibalik dari hash.
+2. *"Bagaimana membuktikan klien menyetujui isi tertentu, bukan versi yang diubah belakangan?"* — Persetujuan menyimpan nama, waktu, IP, user agent, dan terikat ke `terms_hash` versi yang dibaca. Setelah disetujui, trigger database menolak perubahan isi. Kode verifikasi di PDF bisa dicek di `/verifikasi`.
+3. *"Kenapa memakai fungsi database, bukan dua query dari Next.js?"* — Agar atomik: kontrak dan status proyek berubah bersamaan atau tidak sama sekali, dan `for update` mencegah balapan (klik ganda/dua tab).
+4. *"Apakah kontrak ini sah secara hukum?"* — Ini draf perjanjian sederhana dengan jejak persetujuan elektronik, bukan tanda tangan elektronik tersertifikasi; disclaimer tercetak di setiap halaman PDF.

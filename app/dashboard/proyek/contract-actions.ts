@@ -13,6 +13,9 @@ import {
 } from "@/lib/contract/schema";
 import { logEvent } from "@/lib/events";
 import { freelancerContactText } from "@/lib/phone";
+import type { Database } from "@/lib/supabase/database.types";
+
+type SendContractArgs = Database["public"]["Functions"]["send_contract"]["Args"];
 
 export type SendContractResult =
   | { ok: true; token: string | null; version: number }
@@ -77,13 +80,17 @@ export async function sendContract(projectId: string, input: unknown): Promise<S
   // Fungsi SQL send_contract menjalankan semuanya dalam SATU transaksi:
   // versi lama → superseded, kontrak baru → sent, proyek → awaiting_agreement.
   const admin = createAdminClient();
-  const { data, error } = await admin.rpc("send_contract", {
+  // Generator tipe Supabase menganggap semua parameter SQL wajib string,
+  // padahal p_token_hash boleh null (= pertahankan link lama saat revisi).
+  // Karena itu objek argumen di-assert ke tipe Args secara eksplisit.
+  const args = {
     p_project_id: project.id,
     p_freelancer_id: user.id,
     p_terms: checked.data,
     p_terms_hash: termsHash,
     p_token_hash: newToken?.hash ?? null,
-  });
+  } as SendContractArgs;
+  const { data, error } = await admin.rpc("send_contract", args);
 
   const row = data?.[0];
   if (error || !row) {

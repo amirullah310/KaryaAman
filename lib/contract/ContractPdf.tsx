@@ -1,4 +1,4 @@
-import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { CONTRACT_DISCLAIMER, type ContractArticle } from "./articles";
 
 /**
@@ -6,6 +6,10 @@ import { CONTRACT_DISCLAIMER, type ContractArticle } from "./articles";
  * PDF, jadi tidak perlu file font tambahan di server.
  * Isi pasal datang dari buildContractArticles(): identik dengan tampilan web.
  */
+
+// Pemenggal kata bawaan react-pdf memakai aturan bahasa Inggris, sehingga
+// kata Indonesia terpotong aneh ("Mer-ancang"). Kata tidak dipenggal sama sekali.
+Font.registerHyphenationCallback((word) => [word]);
 
 const INK = "#0B1F2A";
 const PRIMARY = "#0F766E";
@@ -19,19 +23,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 56,
     fontFamily: "Helvetica",
     fontSize: 10,
-    lineHeight: 1.5,
     color: INK,
+    // Catatan: lineHeight TIDAK dipasang di Page. Jika dipasang di sini,
+    // footer `fixed` yang diposisikan absolut tidak dirender (perilaku
+    // react-pdf, ditemukan saat pengujian). lineHeight dipasang per teks
+    // dalam satuan poin (14pt untuk font 10pt ≈ spasi 1,4).
   },
   brand: { fontSize: 9, color: PRIMARY, fontFamily: "Helvetica-Bold", letterSpacing: 1 },
   title: { marginTop: 6, fontSize: 15, fontFamily: "Helvetica-Bold", textAlign: "center" },
   subtitle: { marginTop: 2, fontSize: 9, color: MUTED, textAlign: "center" },
   divider: { marginVertical: 14, borderBottomWidth: 1, borderBottomColor: BORDER },
   article: { marginBottom: 10 },
-  articleTitle: { fontFamily: "Helvetica-Bold", marginBottom: 2 },
-  paragraph: { marginBottom: 2, textAlign: "justify" },
+  articleTitle: { fontFamily: "Helvetica-Bold", marginBottom: 2, lineHeight: "14pt" },
+  paragraph: { marginBottom: 2, textAlign: "justify", lineHeight: "14pt" },
   listItem: { flexDirection: "row", marginBottom: 1, paddingLeft: 8 },
-  bullet: { width: 10 },
-  listText: { flex: 1 },
+  bullet: { width: 10, lineHeight: "14pt" },
+  listText: { flex: 1, lineHeight: "14pt" },
   approval: {
     marginTop: 8,
     padding: 10,

@@ -31,14 +31,20 @@ Referensi: `docs/PRD.md`, `AGENTS.md`, `.agents/rules/`.
 **Kriteria selesai:** CRUD proyek jalan; freelancer lain tidak bisa membuka proyek ini (uji dengan 2 akun).
 
 ## Fase 2 — Kontrak & halaman klien (12 Des)
-- [ ] `lib/contract/schema.ts` (`ContractTermsSchema`), `lib/contract/hash.ts` (JSON kanonik + SHA-256) + unit test
-- [ ] Form detail kontrak di tab Kontrak; tombol **Kirim ke klien**: buat kontrak `sent`, buat token klien, status `awaiting_agreement`
-- [ ] Tampilkan link sekali setelah dibuat + tombol "Kirim via WhatsApp" (`wa.me`) dan "Salin link"
-- [ ] `lib/client-token.ts` + unit test
-- [ ] `lib/contract/ContractPdf.tsx` (@react-pdf/renderer), 9 pasal sesuai PRD F3, footer disclaimer
-- [ ] `GET /api/contracts/[id]/pdf` (freelancer) dan `GET /api/client/[token]/contract/pdf` (klien)
-- [ ] `/p/[token]`: layout klien + `FlowStepper` + langkah 1 (ringkasan kontrak, unduh PDF, nama, centang, Setuju)
-- [ ] `POST /api/client/[token]/contract/accept`: simpan nama/IP/UA/waktu, status `active`, event
+- [x] `lib/contract/schema.ts` (`ContractTermsSchema`), `lib/contract/hash.ts` (JSON kanonik + SHA-256) + unit test
+- [x] Form detail kontrak di tab Kontrak; tombol **Kirim ke klien**: buat kontrak `sent`, buat token klien, status `awaiting_agreement`
+- [x] Tampilkan link sekali setelah dibuat + tombol "Kirim via WhatsApp" (`wa.me`) dan "Salin link"
+- [x] `lib/client-token.ts` + unit test
+- [x] `lib/contract/ContractPdf.tsx` (@react-pdf/renderer), 9 pasal sesuai PRD F3, footer disclaimer
+- [x] `GET /api/contracts/[id]/pdf` (freelancer) dan `GET /api/client/[token]/contract/pdf` (klien)
+- [x] `/p/[token]`: layout klien + `FlowStepper` + langkah 1 (ringkasan kontrak, unduh PDF, nama, centang, Setuju)
+- [x] `POST /api/client/[token]/contract/accept`: simpan nama/IP/UA/waktu, status `active`, event
+- [x] (tambahan) Preset jenis jasa + pratinjau kontrak langsung; teks pasal satu sumber (`lib/contract/articles.ts`) untuk web & PDF
+- [x] (tambahan, P1 ditarik maju) Revisi kontrak versi 2+ sebelum disetujui; rotasi link klien
+- [x] (tambahan) Fungsi SQL transaksional `send_contract` / `accept_contract` (migrasi `20261211000000`)
+- [x] (tambahan) Event `contract_viewed`, `contract_revised`, `client_link_rotated`
+- [x] (tambahan) Halaman publik `/verifikasi` (cek keaslian kontrak via kode)
+- [x] (tambahan) Header keamanan: `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`, `Cache-Control: private, no-store` untuk `/p/**` & `/api/client/**`
 
 **Kriteria selesai:** dari dashboard kirim link → buka di browser lain (incognito) → setujui → status proyek "Berjalan"; PDF memuat blok persetujuan.
 
