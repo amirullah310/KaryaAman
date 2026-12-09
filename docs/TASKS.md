@@ -6,15 +6,15 @@ Referensi: `docs/PRD.md`, `AGENTS.md`, `.agents/rules/`.
 ---
 
 ## Fase 0 — Fondasi (10 Des)
-- [ ] Pasang dependensi: `@supabase/supabase-js @supabase/ssr zod react-hook-form @hookform/resolvers date-fns sharp pdf-lib file-type @react-pdf/renderer midtrans-client sonner lucide-react server-only` dan dev: `vitest supabase`
-- [ ] `npx shadcn@latest init`; tambah komponen: button, input, textarea, label, card, badge, dialog, tabs, form, select, checkbox, separator, skeleton, dropdown-menu, sonner
-- [ ] Skrip `typecheck` dan `test` di `package.json`; konfigurasi Vitest
-- [ ] Design token + font di `app/globals.css` dan `app/layout.tsx` (lihat rule ui-design)
-- [ ] `lib/supabase/server.ts`, `lib/supabase/admin.ts`, `lib/auth.ts`
+- [x] Pasang dependensi: `@supabase/supabase-js @supabase/ssr zod react-hook-form @hookform/resolvers date-fns sharp pdf-lib file-type @react-pdf/renderer midtrans-client sonner lucide-react server-only` dan dev: `vitest supabase`
+- [x] `npx shadcn@latest init`; tambah komponen: button, input, textarea, label, card, badge, dialog, tabs, form (diganti `field` — `form` sudah tidak ada di registry shadcn terbaru), select, checkbox, separator, skeleton, dropdown-menu, sonner
+- [x] Skrip `typecheck` dan `test` di `package.json`; konfigurasi Vitest
+- [x] Design token + font di `app/globals.css` dan `app/layout.tsx` (lihat rule ui-design)
+- [x] `lib/supabase/server.ts`, `lib/supabase/admin.ts`, `lib/auth.ts`
 - [ ] Terapkan `supabase/migrations/20261210000000_init.sql`; generate `database.types.ts`
-- [ ] Halaman `/daftar`, `/masuk`, keluar; proteksi `/dashboard/**` (middleware/proxy sesuai versi Next)
-- [ ] `/api/health` (cek header `x-healthcheck-secret`, query ringan ke DB)
-- [ ] `next.config`: `outputFileTracingIncludes` untuk `assets/fonts`
+- [x] Halaman `/daftar`, `/masuk`, keluar; proteksi `/dashboard/**` (middleware/proxy sesuai versi Next)
+- [x] `/api/health` (cek header `x-healthcheck-secret`, query ringan ke DB)
+- [x] `next.config`: `outputFileTracingIncludes` untuk `assets/fonts`
 - [ ] Deploy pertama ke Vercel, set env, region `sin1`
 
 **Kriteria selesai:** bisa daftar → masuk → melihat dashboard kosong di URL production; `/api/health` 200 dengan secret, 401 tanpa secret.
