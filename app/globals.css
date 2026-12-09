@@ -19,6 +19,8 @@
   --coral: #f97360;
   --page: #f6f8f7;
   --surface: #ffffff;
+  /* Warna kertas krem yang diambil dari ilustrasi aset (public/aset/latar). */
+  --paper: #fbe1bc;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
@@ -59,6 +61,7 @@
   --color-primary-light: var(--brand-light);
   --color-coral: var(--coral);
   --color-surface: var(--surface);
+  --color-paper: var(--paper);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);

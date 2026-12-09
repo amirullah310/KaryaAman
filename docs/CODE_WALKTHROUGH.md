@@ -148,8 +148,12 @@ Format tiap bagian:
 ## Landing page (`/`) — dikerjakan lebih awal dari Fase 7
 
 - `app/(public)/page.tsx`: Server Component statis (○ di output build), tanpa JavaScript klien. Section: hero → untuk siapa → masalah → cara kerja (4 langkah = alur status proyek) → fitur (bento grid) → keamanan + form cek kontrak → ajakan akhir.
-- `components/landing/hero-visual.tsx`: ilustrasi dibuat sendiri dengan SVG + CSS (logo contoh "Kedai Kopi Senja" + lapisan teks watermark + kartu status melayang). Bukan aset stok/template. Diberi `role="img"` + `aria-label` karena dekoratif.
+- `components/landing/hero-visual.tsx`: ilustrasi tim + kartu status melayang (kontrak, revisi, tagihan, file terkunci) yang disembunyikan dari pembaca layar karena dekoratif.
+- `components/landing/watermark-artwork.tsx`: contoh karya ber-watermark yang digambar dengan SVG + CSS (logo "Kedai Kopi Senja" + teks diagonal), dipakai di kartu fitur watermark.
 - Animasi kartu melayang: `--animate-float` + `@keyframes float` di `app/globals.css`, dimatikan untuk pengguna `prefers-reduced-motion`. Tidak memakai library animasi.
+- **Aset visual milik tim** ada di `public/aset/` (galeri: `docs/GALERI_ASET.html`): logo, ilustrasi `.webp`, pola latar SVG, dan ikon (turunan Lucide, lisensi ISC di `public/aset/ikon/LICENSE.txt`). Ilustrasi dipakai di hero (`desainer-di-studio`), tiga babak "Cara kerja" (`kesepakatan-kontrak`, `ulasan-karya`, `serah-terima`), dan CTA akhir (`meja-cetak`). Favicon `app/icon.svg` = `public/aset/logo/simbol.svg`.
+- Gambar di-import statis (`import x from "@/public/aset/..."`) sehingga `next/image` tahu ukurannya saat build (tanpa layout shift), membuat placeholder blur, dan menyajikan ukuran yang sesuai layar. Gambar hero memakai `preload` (pengganti `priority` di Next 16) karena terlihat pertama kali.
+- Token warna `paper` (#FBE1BC) diambil dari warna kertas ilustrasi, dipakai untuk lapisan terang di CTA akhir agar teks tetap kontras.
 - Form "Cek keaslian kontrak" adalah `<form method="get" action="/verifikasi">` biasa → berfungsi tanpa JS.
 - Bagian masalah sengaja belum memuat angka: data survei ditambahkan setelah survei selesai (tidak boleh mengarang angka).
 

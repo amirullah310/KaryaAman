@@ -1,3 +1,4 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,6 +27,11 @@ import { Input } from "@/components/ui/input";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
+import { WatermarkArtwork } from "@/components/landing/watermark-artwork";
+import artworkReview from "@/public/aset/ilustrasi/ulasan-karya.webp";
+import contractAgreement from "@/public/aset/ilustrasi/kesepakatan-kontrak.webp";
+import handover from "@/public/aset/ilustrasi/serah-terima.webp";
+import printingDesk from "@/public/aset/latar/meja-cetak.webp";
 
 /*
  * Landing page publik. Seluruhnya Server Component statis (tanpa JS klien),
@@ -60,7 +66,7 @@ function Hero() {
       {/* Pola titik halus di latar, dibuat dengan gradient CSS */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"
+        className="absolute inset-0 -z-10 bg-[url(/aset/latar/kertas-titik.svg)] bg-cover bg-center [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_80%)]"
       />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 md:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pb-24">
         <div className="flex flex-col items-start gap-6">
@@ -196,6 +202,11 @@ function Problems() {
   return (
     <section id="masalah" className="scroll-mt-20 px-4 py-20 sm:px-6 lg:py-28">
       <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-5 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
+        {/* Pola ombak tinta dari aset, memudar ke bawah agar teks tetap jelas */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[url(/aset/latar/ombak-tinta.svg)] bg-cover bg-top [mask-image:linear-gradient(to_bottom,black,transparent_70%)]"
+        />
         <div aria-hidden className="absolute -top-24 -right-24 size-72 rounded-full bg-primary/40 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 -left-20 size-72 rounded-full bg-coral/20 blur-3xl" />
 
@@ -270,41 +281,110 @@ const STEPS: Step[] = [
   },
 ];
 
+// Cerita tiga babak di bawah stepper. Tiap babak menjelaskan satu atau dua
+// langkah di atas, dengan ilustrasi buatan tim sebagai penguat suasana.
+type Story = {
+  image: StaticImageData;
+  alt: string;
+  steps: string;
+  title: string;
+  body: string;
+  points: string[];
+};
+
+const STORIES: Story[] = [
+  {
+    image: contractAgreement,
+    alt: "Freelancer dan klien tersenyum sambil menandatangani kontrak di meja kerja.",
+    steps: "Langkah 1",
+    title: "Sepakat dulu, baru mulai kerja.",
+    body: "Pilih preset jasa, isi harga, DP, jatah revisi, dan tenggat. Klien membuka link rahasia, membaca pasal demi pasal, lalu menyetujui dengan nama lengkap.",
+    points: ["Pratinjau kontrak langsung saat mengetik", "PDF kontrak dengan kode verifikasi", "Isi kontrak dikunci setelah disetujui"],
+  },
+  {
+    image: artworkReview,
+    alt: "Klien dan ilustrator meninjau gambar burung di tablet sambil minum kopi.",
+    steps: "Langkah 2",
+    title: "Klien meninjau, kamu tetap memegang file aslinya.",
+    body: "Unggah karya, server membuat preview ber-watermark. Klien bisa minta revisi dari halamannya sendiri, dan sistem menghitung sisa jatahnya.",
+    points: ["Watermark menyatu dengan file", "Riwayat versi karya", "Revisi lebih dari jatah otomatis ditagihkan"],
+  },
+  {
+    image: handover,
+    alt: "Ilustrasi burung dalam amplop hijau, gembok yang terbuka, dan bukti pembayaran.",
+    steps: "Langkah 3 & 4",
+    title: "Bayar lunas, file asli terbuka sendiri.",
+    body: "Tagihan dihitung dari kontrak: pelunasan ditambah revisi tambahan. Begitu pembayaran terkonfirmasi, tombol unduh file asli langsung aktif untuk klien.",
+    points: ["Bayar lewat QRIS, VA, atau e-wallet", "Tagihan tidak bisa diubah dari browser", "Unduhan memakai link sementara"],
+  },
+];
+
 function HowItWorks() {
   return (
     <section id="cara-kerja" className="scroll-mt-20 px-4 pb-20 sm:px-6 lg:pb-28">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-14">
         <SectionHeading
           eyebrow="Cara kerja"
           title="Empat langkah, satu alur yang dijaga sistem."
           body="Isi kontrak bukan sekadar PDF. Batas revisi, tagihan, dan syarat membuka file asli dijalankan langsung oleh aplikasi."
         />
 
-        <ol className="relative grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {/* Garis penghubung antarlangkah, hanya di layar lebar */}
-          <div
-            aria-hidden
-            className="absolute top-9 right-[12%] left-[12%] hidden border-t-2 border-dashed border-primary/30 lg:block"
-          />
-          {STEPS.map(({ icon: Icon, title, body, who }, index) => (
-            <li
-              key={title}
-              className="relative flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-border"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_8px_20px_-8px_var(--brand)]">
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <span className="text-4xl font-extrabold text-border tabular-nums">0{index + 1}</span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-lg font-bold text-ink">{title}</h3>
-                <p className="text-xs font-semibold tracking-wide text-primary uppercase">{who}</p>
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
+        {/* Ringkasan alur: urutannya sama dengan status proyek di aplikasi */}
+        <ol className="grid gap-1 rounded-3xl bg-surface p-3 shadow-soft ring-1 ring-border sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ icon: Icon, title, who }, index) => (
+            <li key={title} className="flex items-center gap-3 rounded-2xl p-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-xs font-semibold text-muted-foreground tabular-nums">0{index + 1}</span>
+                <span className="font-bold text-ink">{title}</span>
+                <span className="truncate text-xs text-muted-foreground">{who}</span>
+              </span>
             </li>
           ))}
         </ol>
+
+        <div className="flex flex-col gap-16 lg:gap-24">
+          {STORIES.map((story, index) => (
+            <article
+              key={story.title}
+              className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16"
+            >
+              {/* Babak genap: gambar di kanan, supaya tata letak berselang-seling */}
+              <div className={index % 2 === 1 ? "lg:order-2" : undefined}>
+                <div className="overflow-hidden rounded-[2rem] bg-surface p-2 shadow-[0_24px_60px_-28px_rgb(11_31_42/0.4)] ring-1 ring-border">
+                  <Image
+                    src={story.image}
+                    alt={story.alt}
+                    placeholder="blur"
+                    sizes="(min-width: 1024px) 540px, 100vw"
+                    className="aspect-[3/2] w-full rounded-[1.6rem] object-cover"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-5">
+                <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">
+                  {story.steps}
+                </span>
+                <h3 className="text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl">
+                  {story.title}
+                </h3>
+                <p className="leading-relaxed text-muted-foreground">{story.body}</p>
+                <ul className="flex flex-col gap-2.5">
+                  {story.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5 text-sm text-ink">
+                      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <Check className="size-3" aria-hidden />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -359,12 +439,15 @@ function Features() {
           </article>
 
           {/* Watermark */}
-          <article className="flex flex-col gap-6 rounded-3xl bg-background p-7 ring-1 ring-border md:col-span-2">
+          <article className="grid items-center gap-6 rounded-3xl bg-background p-7 ring-1 ring-border sm:grid-cols-[1fr_13rem] md:col-span-4">
             <FeatureText
               icon={EyeOff}
               title="Watermark dibuat di server"
-              body="Watermark menyatu dengan gambar dan PDF, bukan lapisan yang bisa dihapus lewat inspect element."
+              body="Watermark menyatu dengan gambar dan PDF, bukan lapisan yang bisa dihapus lewat inspect element. Klien tetap bisa menilai karyamu dengan jelas."
             />
+            <div className="mx-auto w-full max-w-[13rem]">
+              <WatermarkArtwork />
+            </div>
           </article>
 
           {/* Link rahasia */}
@@ -377,11 +460,20 @@ function Features() {
           </article>
 
           {/* Riwayat */}
-          <article className="flex flex-col gap-6 rounded-3xl bg-background p-7 ring-1 ring-border md:col-span-2">
+          <article className="flex flex-col gap-6 rounded-3xl bg-background p-7 ring-1 ring-border md:col-span-3">
             <FeatureText
               icon={CalendarClock}
               title="Riwayat lengkap"
               body="Setiap langkah tercatat dengan waktu WIB: kontrak dikirim, dibuka, disetujui, hingga lunas."
+            />
+          </article>
+
+          {/* Kode verifikasi */}
+          <article className="flex flex-col gap-6 rounded-3xl bg-background p-7 ring-1 ring-border md:col-span-3">
+            <FeatureText
+              icon={BadgeCheck}
+              title="Kontrak bisa diverifikasi"
+              body="Setiap PDF kontrak membawa kode unik. Siapa pun bisa mengecek bahwa isinya asli dan belum diubah."
             />
           </article>
         </div>
@@ -522,30 +614,39 @@ function Security() {
 function FinalCta() {
   return (
     <section className="px-4 pb-20 sm:px-6 lg:pb-28">
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground">
-        <div aria-hidden className="absolute -top-20 left-1/4 size-64 rounded-full bg-primary-light/50 blur-3xl" />
-        <div aria-hidden className="absolute -right-10 -bottom-24 size-64 rounded-full bg-coral/40 blur-3xl" />
-        <h2 className="relative max-w-2xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
-          Fokus berkarya. Biar KaryaAman yang menjaga bayaranmu.
-        </h2>
-        <p className="relative max-w-lg text-white/80">
-          Gratis untuk freelancer. Buat proyek pertamamu dalam kurang dari lima menit.
-        </p>
-        <div className="relative flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="lg" variant="cta" className="h-12 px-6 text-base">
-            <Link href="/daftar">
-              Buat akun gratis
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="h-12 border-white/30 bg-transparent px-6 text-base text-white hover:bg-white/10 hover:text-white"
-          >
-            <Link href="/masuk">Saya sudah punya akun</Link>
-          </Button>
+      <div className="relative isolate mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] ring-1 ring-border">
+        {/* Gambar latar "meja cetak": sisi kirinya sengaja kosong untuk teks */}
+        <Image
+          src={printingDesk}
+          alt=""
+          placeholder="blur"
+          sizes="(min-width: 1152px) 1152px, 100vw"
+          className="absolute inset-0 -z-20 size-full object-cover object-right"
+        />
+        {/* Lapisan terang agar teks tetap terbaca (kontras) di layar sempit */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-linear-to-r from-paper via-paper/90 to-paper/0 max-md:bg-paper/85"
+        />
+        <div className="flex max-w-xl flex-col items-start gap-6 px-6 py-16 sm:px-12 lg:py-20">
+          <h2 className="text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">
+            Fokus berkarya. Biar KaryaAman yang menjaga bayaranmu.
+          </h2>
+          <p className="leading-relaxed text-ink/75">
+            Gratis untuk freelancer. Buat proyek pertamamu dalam kurang dari lima menit,
+            lalu kirim link kontraknya ke klien lewat WhatsApp.
+          </p>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Button asChild size="lg" variant="cta" className="h-12 px-6 text-base">
+              <Link href="/daftar">
+                Buat akun gratis
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-12 bg-surface/70 px-6 text-base">
+              <Link href="/masuk">Saya sudah punya akun</Link>
+            </Button>
+          </div>
         </div>
       </div>
     </section>
